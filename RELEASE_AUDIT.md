@@ -29,8 +29,8 @@ legal opinion or a warranty of noninfringement.
 - Runtime paths use per-user data rather than the build machine's source tree.
 - A limited pattern scan found no AWS access-key IDs, GitHub token strings,
   OpenAI-style key strings, or private-key headers in candidate project files.
-  This is not an exhaustive secret or vulnerability scan. The new repository
-  has no prior commits/history to scan.
+  This is not an exhaustive secret or vulnerability scan. The scan was
+  repeated on the staged files before the first source commit on 16 December 2026.
 
 ## Checks before public source publication
 
