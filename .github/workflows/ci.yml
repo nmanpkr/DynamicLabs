@@ -8,10 +8,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install FFmpeg (used by the video export tests)
+        run: choco install ffmpeg -y --no-progress
       - name: Build and test in the Visual Studio environment
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
           cargo build --release --locked
           if errorlevel 1 exit /b 1
-          cargo test --release --locked
+          cargo test --release --locked > "%RUNNER_TEMP%\tests.txt"
+          set "status=%errorlevel%"
+          type "%RUNNER_TEMP%\tests.txt"
+          exit /b %status%
+      - name: Report failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP/tests.txt"
+          if (Test-Path $log) {
+            Select-String -Path $log -Pattern '\.\.\. FAILED$|^thread .* panicked at|^test result:' |
+              Select-Object -First 9 | ForEach-Object { "::error::$($_.Line)" }
+          }

@@ -55,7 +55,8 @@ have not been validated by this release audit.
 
 FFmpeg is an optional external executable on PATH for video encoding and
 non-WAV audio decoding. It is not bundled; users supply their own licensed
-installation and media. PNG rendering does not need it.
+installation and media. PNG rendering does not need it,
+but four video export tests in `cargo test` do.
 
 Runtime exports, preferences, and cache files use the current user's data
 folder (`%LOCALAPPDATA%\DynamicsLab` on Windows). Set `DYNAMICS_LAB_DATA_DIR`
