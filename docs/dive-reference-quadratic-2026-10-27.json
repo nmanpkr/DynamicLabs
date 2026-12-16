@@ -1,0 +1,1025 @@
+{
+    "date":  "2026-10-27",
+    "adapter":  "NVIDIA GeForce RTX 2060",
+    "cpu_workers":  4,
+    "automatic":  "reference and validity-domain table reuse",
+    "opt_in":  "quadratic_skipping",
+    "validation":  {
+                       "cpu_raw_probes":  400,
+                       "arbitrary_precision_probes":  60,
+                       "cpu_image_samples":  10240,
+                       "cpu_classification_agree":  10240,
+                       "cpu_smooth_error_below_0_001":  10236,
+                       "gpu_new_vs_old_escape_counts":  3840,
+                       "gpu_new_vs_old_agree":  3840,
+                       "gpu_deep_cpu_agree":  2880,
+                       "gpu_deep_cpu_probes":  2880,
+                       "existing_gpu_seahorse_cpu_agree":  861,
+                       "existing_gpu_seahorse_cpu_probes":  960,
+                       "note":  "Tolerance checks, not universal bit identity; see accuracy log and report.",
+                       "full_suite":  {
+                                          "passed":  226,
+                                          "failed":  0,
+                                          "ignored":  33
+                                      }
+                   },
+    "sha256":  {
+                   "gpu.rs":  "3549FEABA5E1A53BE37BBD5E30BAEBDF0E085C5AADEED8C408388ED2ECAB8214",
+                   "detail_accel_tests.rs":  "193BC6F5694F5001CC0C4554C9EAE615FFD2C13AB87EB751A489C67FB44D0D73",
+                   "quadratic_skip.rs":  "F43B5B321CC8466E2D23D1BFDC0EB1B5756131F383938AEE1BD8875FE03049DD",
+                   "detail_ui.rs":  "5CBE59C52FEA262C170B83A25FD672754CA1F8A7245A0872D977A4EB97327CCD",
+                   "tools.rs":  "CDFD9E6EB37CD8047A7B123FE74FB77ADCE0EF958E153A3660F76F5293CE240E",
+                   "detail.rs":  "300265CC3437ED557987930C4637DCFE6DF87EB29E5C9C23FA487EC8B2F026F8"
+               },
+    "measurements":  [
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  361.459,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           357.6079,
+                                                           361.4588,
+                                                           390.06039999999996
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  25.572,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           24.267,
+                                                           25.5717,
+                                                           25.999100000000002
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  16.834,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           15.640600000000001,
+                                                           16.8338,
+                                                           17.6753
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  67.133,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           63.2627,
+                                                           67.1334,
+                                                           68.4022
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  34.068,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           30.5301,
+                                                           34.0683,
+                                                           34.6805
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-before.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "original-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  28.125,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           25.015,
+                                                           28.1245,
+                                                           28.921599999999998
+                                                       ],
+                                             "Count":  3
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  347.647,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           338.59139999999996,
+                                                           339.1872,
+                                                           341.07939999999996,
+                                                           347.6473,
+                                                           347.7799,
+                                                           357.6544,
+                                                           359.2945
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  329.853,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           320.6523,
+                                                           325.2551,
+                                                           325.7071,
+                                                           329.853,
+                                                           339.8106,
+                                                           340.1595,
+                                                           388.6245
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  344.114,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           324.2693,
+                                                           332.15,
+                                                           340.40720000000005,
+                                                           344.1144,
+                                                           349.9354,
+                                                           366.4652,
+                                                           391.66610000000003
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  24.544,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           23.232,
+                                                           23.749699999999997,
+                                                           24.418599999999998,
+                                                           24.544,
+                                                           24.610400000000002,
+                                                           25.053700000000003,
+                                                           25.0615
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  22.187,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           21.1016,
+                                                           21.223499999999998,
+                                                           21.5155,
+                                                           22.186500000000002,
+                                                           22.2408,
+                                                           22.5053,
+                                                           23.9534
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  20.375,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           19.461,
+                                                           20.122,
+                                                           20.2122,
+                                                           20.3751,
+                                                           20.438299999999998,
+                                                           20.7651,
+                                                           21.8283
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  13.594,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           13.1525,
+                                                           13.2816,
+                                                           13.469800000000001,
+                                                           13.594,
+                                                           13.6878,
+                                                           13.9507,
+                                                           14.648
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  14.298,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           13.3087,
+                                                           13.3192,
+                                                           13.8582,
+                                                           14.2983,
+                                                           14.310599999999999,
+                                                           14.605599999999999,
+                                                           15.6642
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  16.926,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           16.1098,
+                                                           16.4357,
+                                                           16.639999999999997,
+                                                           16.925900000000002,
+                                                           17.4038,
+                                                           17.4543,
+                                                           18.044999999999998
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  66.355,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           59.493900000000004,
+                                                           59.966100000000004,
+                                                           65.7603,
+                                                           66.3549,
+                                                           69.6232,
+                                                           69.998,
+                                                           71.5707
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  47.574,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           41.1917,
+                                                           44.559599999999996,
+                                                           45.328399999999995,
+                                                           47.5742,
+                                                           48.439,
+                                                           49.4869,
+                                                           52.0619
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  44.387,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           41.8669,
+                                                           43.6073,
+                                                           43.9808,
+                                                           44.3866,
+                                                           48.776,
+                                                           53.6612,
+                                                           58.1561
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  33.685,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           28.6287,
+                                                           31.1733,
+                                                           32.4398,
+                                                           33.6849,
+                                                           33.9075,
+                                                           35.7206,
+                                                           41.8285
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  30.73,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           26.3991,
+                                                           26.961599999999997,
+                                                           30.6236,
+                                                           30.73,
+                                                           32.1691,
+                                                           34.2863,
+                                                           35.7166
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  30.618,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           25.050800000000002,
+                                                           27.9693,
+                                                           29.439799999999998,
+                                                           30.6179,
+                                                           30.9866,
+                                                           34.1525,
+                                                           34.9042
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  28.478,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           26.985599999999998,
+                                                           27.6878,
+                                                           27.8217,
+                                                           28.4784,
+                                                           28.7102,
+                                                           30.5287,
+                                                           38.6693
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  29.09,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           26.8037,
+                                                           28.2929,
+                                                           28.8531,
+                                                           29.0903,
+                                                           29.346500000000002,
+                                                           30.3964,
+                                                           31.690700000000003
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-160.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          160,
+                                          90
+                                      ],
+                             "frames":  4,
+                             "median_ms":  31.044,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           23.9091,
+                                                           26.822200000000002,
+                                                           29.845799999999997,
+                                                           31.0438,
+                                                           31.197400000000002,
+                                                           31.4539,
+                                                           33.83860000000001
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  1329.149,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           1308.9205,
+                                                           1318.728,
+                                                           1325.7988,
+                                                           1329.1493,
+                                                           1330.1679,
+                                                           1332.3819,
+                                                           1337.9574
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  1308.845,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           1288.1017,
+                                                           1290.1202999999998,
+                                                           1290.5568999999998,
+                                                           1308.8451,
+                                                           1310.1378000000002,
+                                                           1315.355,
+                                                           1391.7406999999998
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "seahorse",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  1297.371,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           1270.0571,
+                                                           1284.2401,
+                                                           1297.3069,
+                                                           1297.3714,
+                                                           1298.4352999999999,
+                                                           1315.9694,
+                                                           1340.6261
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  88.846,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           84.3288,
+                                                           86.414,
+                                                           88.45139999999999,
+                                                           88.84649999999999,
+                                                           89.3899,
+                                                           89.4508,
+                                                           89.6195
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  90.521,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           85.8382,
+                                                           86.4576,
+                                                           87.2313,
+                                                           90.52069999999999,
+                                                           90.8287,
+                                                           99.3881,
+                                                           99.49810000000001
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "misiurewicz",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  79.265,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           75.9143,
+                                                           78.5094,
+                                                           79.1237,
+                                                           79.2651,
+                                                           81.4299,
+                                                           82.4603,
+                                                           105.1382
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  55.357,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           53.9233,
+                                                           54.4792,
+                                                           54.8558,
+                                                           55.356500000000004,
+                                                           55.6102,
+                                                           55.632,
+                                                           63.2074
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  52.703,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           52.1297,
+                                                           52.5869,
+                                                           52.6178,
+                                                           52.7025,
+                                                           54.2324,
+                                                           54.2698,
+                                                           55.1962
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "CPU-4",
+                             "scene":  "deep-tip",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  54.455,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           53.7207,
+                                                           54.055400000000006,
+                                                           54.416199999999996,
+                                                           54.455200000000005,
+                                                           56.3265,
+                                                           58.7275,
+                                                           63.492599999999996
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  113.618,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           106.85300000000001,
+                                                           110.65809999999999,
+                                                           112.15010000000001,
+                                                           113.6185,
+                                                           117.3455,
+                                                           122.5883,
+                                                           128.9029
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  99.469,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           85.93249999999999,
+                                                           90.7418,
+                                                           96.2494,
+                                                           99.46900000000001,
+                                                           101.90209999999999,
+                                                           104.91590000000001,
+                                                           109.043
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "seahorse",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  101.428,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           96.8995,
+                                                           97.8263,
+                                                           100.3512,
+                                                           101.4284,
+                                                           104.8512,
+                                                           107.2635,
+                                                           170.9357
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  72.746,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           71.1924,
+                                                           71.6793,
+                                                           72.559,
+                                                           72.7458,
+                                                           79.60000000000001,
+                                                           81.8608,
+                                                           82.7006
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  77.704,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           69.4574,
+                                                           71.3246,
+                                                           72.7364,
+                                                           77.7044,
+                                                           79.35780000000001,
+                                                           79.817,
+                                                           79.9996
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "misiurewicz",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  72.925,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           68.6271,
+                                                           71.4797,
+                                                           72.21809999999999,
+                                                           72.9247,
+                                                           73.0077,
+                                                           77.73960000000001,
+                                                           80.6303
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-cold",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  67.87,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           64.0917,
+                                                           66.2942,
+                                                           67.7012,
+                                                           67.8699,
+                                                           70.4803,
+                                                           81.5205,
+                                                           82.63189999999999
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "linear-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  77.151,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           68.6829,
+                                                           69.5549,
+                                                           76.85300000000001,
+                                                           77.1512,
+                                                           77.7786,
+                                                           78.639,
+                                                           78.7828
+                                                       ],
+                                             "Count":  7
+                                         }
+                         },
+                         {
+                             "log":  ".scratch/dive-accel-final-320.txt",
+                             "backend":  "GPU",
+                             "scene":  "deep-tip",
+                             "mode":  "quadratic-reuse",
+                             "size":  [
+                                          320,
+                                          180
+                                      ],
+                             "frames":  4,
+                             "median_ms":  68.824,
+                             "runs_ms":  {
+                                             "value":  [
+                                                           65.96209999999999,
+                                                           68.2636,
+                                                           68.7218,
+                                                           68.824,
+                                                           69.2627,
+                                                           69.3377,
+                                                           84.3919
+                                                       ],
+                                             "Count":  7
+                                         }
+                         }
+                     ],
+    "build":  {
+                  "success":  true,
+                  "binary":  ".cache/rust-nodes/release/dynamics-lab.exe",
+                  "sha256":  "8AB8CD6A1E38413931A921702B117862CE46332F435382D48AB6EFFC3DB21960"
+              }
+}

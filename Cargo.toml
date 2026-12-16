@@ -1,0 +1,28 @@
+[package]
+name = "dynamics-viewer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "A desktop laboratory for fractals and mathematical dynamics"
+license = "MIT OR Apache-2.0"
+autobins = false
+exclude = ["exports/", ".cache/", ".scratch/"]
+
+[[bin]]
+name = "dynamics-lab"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "=0.36.2", default-features = false, features = ["wgpu", "default_fonts"] }
+num-complex = "=0.4.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "=1.0.154"
+image = {version="=0.25.10",default-features=false,features=["png"]}
+cpal = "=0.15.3"
+rayon = "=1.12.0"
+cranelift-codegen = "=0.135.0"
+cranelift-frontend = "=0.135.0"
+cranelift-jit = "=0.135.0"
+cranelift-module = "=0.135.0"
+cranelift-native = "=0.135.0"
+sysinfo = { version = "=0.36.1", default-features = false, features = ["system", "component"] }

@@ -1,0 +1,60 @@
+{
+  "output_dir": "renders",
+  "tasks": [
+    {
+      "name": "seahorse dive",
+      "type": "zoom",
+      "output": "seahorse.mp4",
+      "center": ["-0.75", "0"],
+      "span": 3.5,
+      "target": ["-0.743643887037158704752191506114774", "0.131825904205311970493132056385139"],
+      "zoom": "1e12",
+      "seconds": 20,
+      "fps": 30,
+      "size": [1920, 1080],
+      "supersample": 1,
+      "auto_iterations": true,
+      "detail": {
+        "palette": "Carnival",
+        "palette_scale": 0.025,
+        "relative_colour": true,
+        "relief": 0.6,
+        "edges": 0.35
+      }
+    },
+    {
+      "name": "poster",
+      "type": "still",
+      "output": "poster.png",
+      "size": [3840, 2160],
+      "view": {
+        "settings": { "source": "Mandelbrot" },
+        "detail": { "enabled": true, "center": ["-0.75", "0"], "span": 3.2, "palette": "Ocean" }
+      }
+    },
+    {
+      "name": "frames for compositing",
+      "type": "sequence",
+      "output": "elephant-frames",
+      "center": ["-0.75", "0"],
+      "span": 3.5,
+      "target": ["0.2925755", "-0.0149977"],
+      "zoom": "1e6",
+      "seconds": 4,
+      "fps": 24,
+      "size": [1280, 720]
+    },
+    {
+      "name": "two-key pan",
+      "type": "timeline",
+      "output": "pan.mp4",
+      "panels": [0],
+      "size": [1280, 720],
+      "fps": 30,
+      "keyframes": [
+        { "frame": 0,  "views": [ { "detail": { "enabled": true, "center": ["-0.75", "0"], "span": 3.0 } } ] },
+        { "frame": 90, "views": [ { "detail": { "enabled": true, "center": ["-0.10", "0.85"], "span": 0.4 } } ] }
+      ]
+    }
+  ]
+}

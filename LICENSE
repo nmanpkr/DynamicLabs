@@ -1,0 +1,14 @@
+Dynamics Lab
+Copyright (c) 2026 Dynamics Lab contributors
+
+Original project code, documentation, the app-rendered icon and gallery images are licensed
+under either the MIT License (LICENSE-MIT) or the Apache License, Version 2.0
+(LICENSE-APACHE), at your option.
+
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+Third-party libraries, fonts, and other upstream material retain their own
+licenses. This dual-license grant does not relicense those materials.
+See THIRD_PARTY_NOTICES.md and LICENSES/third-party/.
+
+See CREDITS.md for mathematical sources and AI_DISCLOSURE.md for AI usage.

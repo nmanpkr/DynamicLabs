@@ -1,0 +1,68 @@
+{
+  "three_d": false,
+  "detail": {
+    "enabled": true,
+    "center": [
+      "-1.7548776662466927",
+      "0"
+    ],
+    "span": 0.075,
+    "iterations": 1600,
+    "palette": "Custom",
+    "gradient": [
+      {
+        "at": 0,
+        "rgb": [
+          5,
+          12,
+          28
+        ]
+      },
+      {
+        "at": 0.22,
+        "rgb": [
+          20,
+          65,
+          119
+        ]
+      },
+      {
+        "at": 0.46,
+        "rgb": [
+          38,
+          205,
+          218
+        ]
+      },
+      {
+        "at": 0.65,
+        "rgb": [
+          229,
+          250,
+          238
+        ]
+      },
+      {
+        "at": 0.82,
+        "rgb": [
+          249,
+          172,
+          69
+        ]
+      }
+    ],
+    "palette_scale": 0.035,
+    "palette_offset": 0.78,
+    "relief": 0.2,
+    "edges": 0.1,
+    "supersample": 3,
+    "output_size": [
+      1024,
+      1024
+    ],
+    "realtime": false
+  },
+  "visual": {
+    "axes": false
+  }
+}

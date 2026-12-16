@@ -1,0 +1,59 @@
+{
+  "tasks": [
+    {
+      "name": "Period-3 minibrot",
+      "type": "still", "output": "minibrot.png", "size": [1280, 720], "supersample": 3,
+      "center": ["-1.7548776662466927", "0"], "span": 0.12, "iterations": 1600,
+      "detail": {
+        "enabled": true,
+        "palette": "Custom", "palette_scale": 0.035, "palette_offset": 0.78, "relief": 0.2, "edges": 0.1,
+        "gradient": [
+          { "at": 0, "rgb": [5, 12, 28] }, { "at": 0.22, "rgb": [20, 65, 119] }, { "at": 0.46, "rgb": [38, 205, 218] },
+          { "at": 0.65, "rgb": [229, 250, 238] }, { "at": 0.82, "rgb": [249, 172, 69] }
+        ]
+      }
+    },
+    {
+      "name": "Seahorse valley minibrot",
+      "type": "still", "output": "seahorse.png", "size": [1280, 720], "supersample": 3,
+      "center": ["-0.743643887037151", "0.131825904205330"], "span": 2e-5, "iterations": 6000,
+      "detail": { "enabled": true, "palette": "Carnival", "palette_scale": 0.012, "relative_colour": true, "relief": 0.5, "edges": 0.3 }
+    },
+    {
+      "name": "Deep zoom, span 1e-50",
+      "type": "still", "output": "deep-zoom.png", "size": [1280, 720], "supersample": 2,
+      "center": ["-0.1010963638456221610257854457386225654638054428262534838769311777", "0.9562865108091415007710960577299774358098333365105291700343143215"],
+      "span": 1e-50, "iterations": 20000,
+      "detail": { "enabled": true, "palette": "Aurora", "palette_scale": 0.02, "relative_colour": true, "relief": 0.4, "edges": 0.2 }
+    },
+    {
+      "name": "Julia set",
+      "type": "still", "output": "julia.png", "size": [1280, 720], "supersample": 3,
+      "center": ["0", "0"], "span": 3.4, "iterations": 3000,
+      "view": { "settings": { "source": "Julia", "c": [-0.8, 0.156] } },
+      "detail": { "enabled": true, "palette": "Ocean", "palette_scale": 0.02, "relief": 0.3, "edges": 0.2 }
+    },
+    {
+      "name": "Nebulabrot",
+      "type": "still", "output": "nebulabrot.png", "size": [1280, 720],
+      "center": ["0", "0.45"], "span": 5.6,
+      "detail": { "enabled": true, "buddhabrot": { "limits": [5000, 500, 50], "min_iterations": 20, "samples_millions": 60, "metropolis": false, "rotate": true, "exposure": 1.0, "gamma": 0.5, "seed": 1 } }
+    },
+    {
+      "name": "Mandelbulb",
+      "type": "still", "output": "mandelbulb.png", "size": [1280, 720], "supersample": 2,
+      "detail": { "enabled": true, "raymarch": { "shape": "Mandelbulb", "scale": 8, "iterations": 10, "eye": [1.7, 1.5, 2.1], "target": [0, 0, 0], "fov_degrees": 50, "max_steps": 300, "shadows": true, "fog": 0.004, "base": [226, 132, 72], "accent": [70, 160, 220], "background": [10, 14, 26], "gpu": false } }
+    },
+    {
+      "name": "Mandelbox",
+      "type": "still", "output": "mandelbox.png", "size": [1280, 720], "supersample": 2,
+      "detail": { "enabled": true, "raymarch": { "shape": "Mandelbox", "scale": -1.5, "iterations": 14, "eye": [4.2, 4.6, 7.6], "target": [0, 0, 0], "fov_degrees": 50, "max_steps": 300, "shadows": true, "fog": 0.002, "base": [214, 168, 120], "accent": [70, 150, 220], "background": [12, 14, 26], "gpu": false } }
+    },
+    {
+      "name": "Markus-Lyapunov, Zircon City",
+      "type": "still", "output": "lyapunov.png", "size": [1280, 720], "supersample": 2,
+      "center": ["2.95", "3.74"], "span": 0.9,
+      "detail": { "enabled": true, "lyapunov": { "sequence": "BBBBBBAAAAAA", "warmup": 200, "iterations": 1000, "contrast": 1.5 } }
+    }
+  ]
+}

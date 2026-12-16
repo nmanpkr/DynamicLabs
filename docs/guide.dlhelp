@@ -1,0 +1,121 @@
+@ Getting around | start begin overview help basics panels layout
+The window is a grid of panels. Each panel shows one view: an image, the node pipeline, audio nodes, the network map, storage or the content browser. The sidebar edits the active panel.
+- Ctrl+K searches commands, settings, bookmarks, this guide and any text on screen. [Open search](cmd:palette)
+- The panel ☰ menu switches a panel between its picture and its nodes. [Show me the panel menu](find:☰)
+- + next to the panel tabs adds panels, including Content, Storage and the Network map. [Open Content](panel:content)
+- Esc releases the mouse, closes dialogs, then leaves focus mode.
+
+@ Pixel image or points | dense pixel points surface show as mode deep zoom
+"Show as" at the top of the sidebar decides what most controls mean. Pixel image renders the escape-time picture again for every view, with deep-zoom precision. Points / surface draws sampled geometry and uses Mapping and Appearance. [Go to Show as](find:Show as)
+- In pixel mode, iterations, location and colours live in the Pixel image section. [Open Pixel image](section:dense)
+- Point sampling settings are folded away in pixel mode.
+
+@ Presets and looks | preset quick view classic 2d art lace snowflake look colouring
+Presets replace the panel's whole view (source, mapping, camera); Ctrl+Z undoes them. They are in the 🗐 Load preset menu under Source. [Go to presets](find:Load preset)
+Looks only change colouring and lighting. Find them in Pixel image → Looks. [Go to Looks](find:Looks)
+
+@ Deep-zoom video colouring | carnival palette repeat bands relief slope shading psychedelic
+The vivid banded look of deep-zoom videos is a short repeating palette on smooth iteration counts, plus slope lighting.
+- Carnival palette: vivid hues with dark seams. [Use Carnival](set:{"detail":{"palette":"Carnival"}})
+- "Colour repeats every N iterations": 20–60 gives dense bands, 1000+ gives calm gradients. [Repeat every 40](set:{"detail":{"palette_scale":0.025,"relative_colour":true}})
+- Relief (slope lighting) and Edges darken toward the boundary. [Add relief](set:{"detail":{"relief":0.6,"edges":0.35}})
+- Relative to frame keeps very deep frames from washing out.
+
+@ Dive tool | dive zoom scientific notation jump animate snorkel mask depth
+The Dive tool (dive mask, key Z) zooms in by an exact factor typed in scientific notation: 1e12, 2.5e300, 10^50, or 1e-3 to zoom out. [Pick the Dive tool](tool:dive)
+- Click the image to dive toward that point; otherwise it dives toward the view centre.
+- Jump goes straight there. Animate zooms smoothly over the seconds you set.
+- Quick while diving drops antialiasing and uses a small preview, then restores your settings.
+- Raise iterations as it goes deeper, or deep views turn into solid areas.
+
+@ Pre-rendered dives | cache build frames first playback scrub keep frame save mp4
+Tick "Build frames first, then play" in the Dive box to render every frame in the background, then play and scrub it smoothly.
+- Keep this frame moves the live panel to the frame shown, with the iterations it needed.
+- Save frames + MP4 writes PNG frames and an MP4 (ffmpeg) to exports.
+- GPU building is faster but needs free video memory; CPU is the safe default.
+- ✕ returns to the live view; any new dive replaces the old recording.
+
+@ Render tasks | render task file json queue batch output zoom still timeline sequence
+A render task file lists renders to make (zoom videos, stills, timelines, PNG sequences) with outputs, sizes, zooms, views and keyframes. Every task is checked before any is queued. See docs/render-tasks.md for every field. [Open Render tasks](window:tasks)
+
+@ Command line | cli terminal render send headless wait instance mcp
+- dynamics-lab --render tasks.json hands the file to the running app (open with MCP on) or renders it without a window.
+- --wait follows progress; --headless always renders in the terminal.
+- dynamics-lab --send TOOL JSON calls one control tool in the running app and prints the result.
+Neither command leaves an extra app running. MCP is in Workspace. [Open Workspace](section:workspace)
+
+@ Content browser | content bookmarks renders thumbnails tiles search filter preview
+The Content panel shows bookmarks and renders as tiles with thumbnails. Search by name, group, note or folder; filter bookmarks, images or videos; sort by newest, name or size. [Open Content](panel:content)
+- Click a bookmark to apply it to the image panel; double-click opens it in a new panel.
+- Click a render to preview it large; right-click for open / show in folder.
+
+@ Storage | storage disk space temp cache scratch clean delete projects memory
+The Storage panel shows everything the app keeps on disk as a tree, sized and coloured by kind. [Open Storage](panel:storage)
+- Clean temp files keeps renders, exports, projects and settings; unfinished renders are kept unless you tick them.
+- Deleting anything but temporary files asks you to type DELETE. Files skip the recycle bin.
+- It refuses to delete what a render is using, the open project, or anything outside the app's folders.
+
+@ Performance monitor | performance cpu gpu temperature load memory vram fps samples speed monitor
+The Performance panel shows CPU and GPU load and temperatures, memory and video memory, and what the app is doing: pixel samples per second, frames per second, render-job frames per minute and the UI frame rate, with five minutes of history. [Open Performance](panel:perf)
+- GPU numbers come from nvidia-smi on NVIDIA cards. Windows rarely reports CPU temperature to normal apps.
+- Watch VRAM before building dives on the GPU: running out closes the app.
+
+@ Time and realtime | time realtime animate spin rotate pulse clock unreal
+The Time node gives the clock in seconds (× speed), a 0…1 loop over its period, and sine/cosine of that loop. Wire it into the + inputs of Rotate 3D, Rotate plane, Scale 3D or Translate 3D to animate a structure.
+- ⏱ Realtime (panel top-right, left of fit view) runs a live clock so the view updates every frame. Off, Time follows the timeline (frame ÷ fps), so renders animate exactly.
+- Try Node editor → Examples → Spinning 3D, Compile, then turn on ⏱ Realtime. [Open nodes](panel:nodes)
+- In an Expression, every $name you type ($speed, $pizza…) becomes its own input pin.
+- Alt+click a wire or pin breaks it; double-click a wire adds a reroute knot; double-click empty canvas to add a node there.
+
+@ Variables and comments | variable var get global set statement comment group box colour organise
+- A Variable node holds a named value (typed, or wired into set). Get nodes read it anywhere; $$name reads it inside any Expression. Double-click a Var or Get header to rename or pick the variable; renaming updates every reference.
+- Expressions can hold statements, separated by ; or new lines: set $a = 1 makes an output pin named $a, set $$apples = 2 * b * $a creates a graph variable (read it with Get or $$apples; reading a variable nothing defines is an error, never silently created). The last plain line is the value.
+- Comment boxes group nodes: right-click the canvas → Comment box, or press C (around the selected node). Drag the header to move the box with its nodes, drag the corner to resize, double-click the header for title, notes and colour (swatches or any colour). Deleting a box leaves its nodes in place.
+
+@ Generate with nodes | generate built-in nodes simple advanced program loop if array emit bytecode fir
+Every source can be generated three ways (Source → Generate with):
+- Built-in: the source's own native code (the default).
+- Nodes: simple: the built-in source as one node with all its sample values; add nodes after it.
+- Nodes: advanced: the whole fractal as a program of basic nodes (Loop and If blocks, maths, comparisons, 64-bit integers, arrays, Emit sample / Emit triangle). Same samples as the built-in source. The first use compiles the program; repeated generations reuse bytecode and machine-code caches. Speed depends on the source and settings. [Go to Source](section:source)
+Advanced node programs have a Runner dropdown in Quality, saved independently with each panel. Auto (the default) runs the VM while machine code compiles in the background and reuses cached machine code. VM interprets the bytecode without JIT compilation. Native JIT waits for compilation before executing and reports a compilation failure instead of silently switching runners. Built-in and Simple generation keep their native source and mapping paths. [Go to Quality](section:quality)
+The last-result display identifies the backend and shows graph compilation/cache lookup, JIT compilation/cache lookup, and CPU generator run times in milliseconds. Cached JIT compilation is zero. Auto compilation overlaps VM work; if a short job finishes first, compilation is marked pending at completion. Auto run time includes discarded VM work when it switches to JIT. Mapping, drawing, and GPU work are excluded.
+Generator scratch values are not dataset columns, so their disconnected nodes are not replayed for mapping previews. Nodes after the generator still show column previews.
+Build your own on the Null source: loops for domains and iterations, If blocks for conditions, Emit sample for each point.
+
+@ Fractals from nodes | null source generator iterate formula z^3 multibrot burning ship tricorn julia build any fractal
+The Null source runs your generator program. Use loops to create sample domains, maths and expressions to compute values, If blocks to filter them, and Emit sample / Emit triangle to produce the dataset.
+- Source → Generate with → Nodes: advanced opens any built-in source as basic nodes in a labelled comment box. [Go to Source](section:source)
+- Mandelbrot starts z at zero and varies c; Julia varies the starting z with a fixed c.
+- Use Nodes: simple for one native Source node with your own mapping nodes after it. Older graphs with Iterate and other legacy generator shortcuts still load.
+- Pixel image mode follows the Iterate node with the full engine: z^2 + c uses the built-in deep zoom (GPU, BLA, perturbation); other formulas use the custom-formula engine (perturbation deep zoom where the formula allows). Maths outside Iterate shapes Points / surface views.
+- Every other source appears in the node editor as a Source node: its native generator, with all ten sample values as outputs (identical to the source by construction). Its settings stay in the sidebar → Source.
+- Open as nodes works for Mandelbrot, Julia, quadratic orbit, Lissajous, zeta domain and path, and the logistic map: a Grid or Sequence domain, node maths, then a Samples node that makes exactly the samples the built-in source makes (tested bit for bit at many locations, down to 1e-13 wide windows). The mapping beside it is unchanged.
+
+@ Breaking nodes out | nodes panel breakout own panel grid side by side tab
+Right-click a panel tab (or use its ☰ menu) and choose "Open its nodes in a new panel" to edit that panel's node pipeline in a panel of its own, beside the picture in the grid. Audio nodes can open in their own panel the same way.
+
+@ Bookmarks | bookmark save view return library group
+Bookmarks are named views you can return to. Ctrl+D saves one; the Content panel browses them as tiles. [Save a bookmark](cmd:savebookmark)
+
+@ Timeline and keyframes | timeline keyframe animate video play interpolate
+Keyframes capture every panel. Move the playhead, change the view, press Set key. Renders follow the keyframes exactly. [Show the timeline](cmd:timeline)
+
+@ Audio nodes | audio music modulators song live beat bass reactive
+Audio nodes turn music into parameter changes: source → filter → smooth → scale → target. Use a song file or live system audio. [Open Audio nodes](panel:audio)
+- The { } JSON menu saves, copies and loads the modulator chains.
+
+@ Node pipeline | nodes pipeline graph mapping colour formula visual effect
+The node pipeline builds the mapping from sample fields to X, Y, Z and colour, with math, formulas, transforms and dimension shifts. [Open nodes](panel:nodes)
+- The { } JSON menu in its toolbar saves and loads the graph. Colour layers in Pixel image have one too.
+
+@ Network farm | network farm render helpers lan host join workers
+Networking is off until you turn it on, and the setting is remembered. Other computers running the app can help render; the Network map shows hosts, helpers and tasks. [Open the Network map](panel:network)
+
+@ 3D fractals | 3d mandelbox mandelbulb menger sierpinski zetabulb ray march
+The 3D fractal option in Pixel image ray-marches distance-estimated shapes: Mandelbox, Menger sponge, Mandelbulb, Sierpinski and the Zetabulb (Kuzma et al. 2026, ζ applied before the Mandelbulb steps; CPU only).
+
+@ Measurement tools | tools point ruler box orbit ray equipotential measure
+The pixel-image toolbar has Point (P), Ruler (R), Box (B), Orbit (O), External ray (Y), Equipotential (E) and Dive (Z). Marks keep full precision at any depth.
+
+@ Help links are safe | security links docs actions
+Links in this guide can only run built-in editor actions: open a section, panel or window, pick a tool, highlight on-screen text, run a named command or set view values that are validated first. They never open files, URLs or programs.

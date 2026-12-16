@@ -1,0 +1,13 @@
+* text=auto
+*.rs text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+# Keep collected license texts byte-exact so inventory hashes stay valid.
+LICENSES/third-party/rust/** -text
+LICENSES/third-party/fonts/** -text
