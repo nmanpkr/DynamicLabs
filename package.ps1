@@ -23,4 +23,10 @@ try {
 } finally { $archive.Dispose() }
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText("$zip.sha256", "$hash  $name.zip`n")
-Write-Host "$zip`nSHA-256 $hash"
+# Start this version's release notes from the template, keeping any draft already written.
+$notes = Join-Path $PSScriptRoot "dist\release-notes-$version.md"
+if (-not (Test-Path $notes)) {
+    $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'docs\release-notes-template.md'))
+    [IO.File]::WriteAllText($notes, $template.Replace('{{VERSION}}', $version))
+}
+Write-Host "$zip`nSHA-256 $hash`nRelease notes draft: $notes"

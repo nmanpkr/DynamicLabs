@@ -25,6 +25,11 @@ Choose **More info**, then **Run anyway**. To check the download first, compare
 `Get-FileHash <zip>` in PowerShell with the `.sha256` file on the release page.
 There are no Linux or macOS downloads yet.
 
+## Help and community
+
+Need help or have a question? Join the
+[Discord server](https://discord.gg/8zNyXcF5xv) and ask there.
+
 ## Gallery
 
 Every image below was rendered by Dynamics Lab at 1280x720, with no retouching.
@@ -62,7 +67,8 @@ cargo test --release --locked
 
 Windows convenience commands are `build.bat`, `run.bat`, and `test.bat`.
 They optionally load a Git-ignored `local-env.bat` for a custom local toolchain.
-`package.bat` builds the self-contained release zip in `dist`.
+`package.bat` builds the self-contained release zip in `dist`, along with draft
+release notes from [the template](docs/release-notes-template.md).
 On Linux install the native development packages required by winit/wgpu and
 CPAL, including ALSA (`libasound2-dev` on Debian/Ubuntu). Linux and macOS builds
 have not been validated by this release audit.
