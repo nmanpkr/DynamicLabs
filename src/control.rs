@@ -1154,7 +1154,7 @@ pub fn stdio() {
                 }
                 let result = match v["method"].as_str().unwrap_or("") {
                     "initialize" => Ok(
-                        json!({"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"dynamics-lab","version":"0.1.0"}}),
+                        json!({"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"dynamics-lab","version":env!("CARGO_PKG_VERSION")}}),
                     ),
                     "ping" => Ok(json!({})),
                     "tools/list" => Ok(tools()),
