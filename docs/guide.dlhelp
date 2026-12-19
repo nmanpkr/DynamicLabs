@@ -6,7 +6,8 @@ The window is a grid of panels. Each panel shows one view: an image, the node pi
 - Esc releases the mouse, closes dialogs, then leaves focus mode.
 
 @ Pixel image or points | dense pixel points surface show as mode deep zoom
-"Show as" at the top of the sidebar decides what most controls mean. Pixel image renders the escape-time picture again for every view, with deep-zoom precision. Points / surface draws sampled geometry and uses Mapping and Appearance. [Go to Show as](find:Show as)
+The app opens on a Mandelbrot pixel image. "Show as" at the top of the sidebar decides what most controls mean. Pixel image renders the escape-time picture again for every view, with deep-zoom precision. Points / surface draws sampled geometry and uses Mapping and Appearance. [Go to Show as](find:Show as)
+- Slow on your computer? Lower the size or antialiasing under Quality; new windows start at Native with 2×2. [Open Quality](section:quality)
 - In pixel mode, iterations, location and colours live in the Pixel image section. [Open Pixel image](section:dense)
 - Point sampling settings are folded away in pixel mode.
 

@@ -113,7 +113,16 @@ fn matches_filter(s: &Section, filter: &str) -> bool {
         .all(|w| hay.contains(w))
 }
 
+/// The sidebar keeps the width the user gave it: wide rows wrap, or scroll sideways, and
+/// never push the panel (and the picture beside it) around.
 pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
+    let rect = ui.available_rect_before_wrap();
+    let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+    inner.set_clip_rect(rect.expand(4.).intersect(ui.clip_rect()));
+    tabs(app, &mut inner);
+    ui.advance_cursor_after_rect(rect);
+}
+fn tabs(app: &mut App, ui: &mut egui::Ui) {
     ui.add_space(6.);
     ui.horizontal(|ui| {
         let mut tab = app.prefs.sidebar_tab;
@@ -148,7 +157,7 @@ fn display_mode(app: &mut App, ui: &mut egui::Ui) {
     if !dense_applies(&app.experiment.views[i]) {
         return;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new("Show as").color(theme::MUTED));
         let v = &mut app.experiment.views[i];
         let mut on = v.detail.enabled;
@@ -183,10 +192,12 @@ fn controls(app: &mut App, ui: &mut egui::Ui) {
     ui.add_space(2.);
     let filter = app.inspector_filter.trim().to_string();
     let jump = app.jump.take();
-    egui::ScrollArea::vertical()
+    egui::ScrollArea::both()
         .auto_shrink([false; 2])
         .show(ui, |ui| {
             let mut shown = 0;
+            // One over-wide row must not widen the rows after it.
+            let width = ui.available_width();
             let v = &app.experiment.views[app.active];
             let pixels = v.detail.enabled && dense_applies(v);
             // In pixel mode the pixel section comes right after Source, and the point-only
@@ -209,9 +220,12 @@ fn controls(app: &mut App, ui: &mut egui::Ui) {
                     open = true;
                 }
                 let badge = badge(app, s.id);
-                let response = theme::section(ui, &mut open, s.title, badge, s.hint, |ui| {
-                    body(app, ui, s.id)
-                });
+                let response = ui.scope(|ui| {
+                    ui.set_max_width(width);
+                    theme::section(ui, &mut open, s.title, badge, s.hint, |ui| {
+                        body(app, ui, s.id)
+                    })
+                }).inner;
                 if jump == Some(s.id) {
                     response.scroll_to_me(Some(egui::Align::TOP));
                 }
@@ -460,7 +474,7 @@ fn source(app: &mut App, ui: &mut egui::Ui) {
     }
     if let Some(s) = picked {
         if s != app.experiment.views[i].settings.source {
-            presets::select_source(&mut app.experiment.views[i], s);
+            presets::switch_source(&mut app.experiment.views[i], s);
             app.launch(i);
         }
     }
@@ -469,7 +483,7 @@ fn source(app: &mut App, ui: &mut egui::Ui) {
     // replace the whole view, so they should not look like ordinary parameter buttons.
     let mut lace = false;
     let mut koch = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.add_enabled_ui(!busy, |ui| {
             ui.menu_button("🗐 Load preset ⏷", |ui| {
                 ui.set_min_width(300.);
@@ -479,7 +493,7 @@ fn source(app: &mut App, ui: &mut egui::Ui) {
                         .clicked()
                 };
                 ui.label(egui::RichText::new("MANDELBROT VIEWS").small().weak());
-                for k in [1, 0, 2, 4, 3] {
+                for k in [5, 1, 0, 2, 4, 3] {
                     if item(ui, presets::QUICK_VIEWS[k].0, presets::QUICK_VIEWS[k].1) {
                         app.quick_view_request = Some(k);
                         ui.close();
@@ -507,7 +521,7 @@ fn source(app: &mut App, ui: &mut egui::Ui) {
         app.toast("Loaded preset: Lace snowflake (Ctrl+Z to undo)");
     }
     if koch {
-        presets::select_source(&mut app.experiment.views[i], Source::KochSnowflake);
+        presets::switch_source(&mut app.experiment.views[i], Source::KochSnowflake);
         app.launch(i);
         app.toast("Loaded preset: Koch snowflake (Ctrl+Z to undo)");
     }
@@ -623,7 +637,7 @@ fn sampling(app: &mut App, ui: &mut egui::Ui, i: usize, busy: bool) {
         use presets::GenMode;
         let mut mode = presets::gen_mode(v);
         let before = mode;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new("Generate with").color(theme::MUTED));
             theme::segmented(ui, &mut mode, &[
                 (GenMode::Builtin, "Built-in", "The source's own native code (fastest)."),

@@ -457,7 +457,7 @@ fn keyframe_track(app: &mut App, ui: &mut egui::Ui, state: FrameState) {
         p.text(
             Pos2::new(left + width / 2., (band_top + band_bottom) / 2.),
             egui::Align2::CENTER_CENTER,
-            "No keyframes yet — set up the view, press ◊ Set key (K), move the playhead, change the view, key again",
+            if width > 620. { "No keyframes yet — set up the view, press ◊ Set key (K), move the playhead, change the view, key again" } else { "No keyframes yet — press ◊ Set key (K)" },
             egui::FontId::proportional(12.),
             theme::MUTED,
         );
@@ -689,7 +689,8 @@ pub fn panel(app: &mut App, ui: &mut egui::Ui) {
     app.prefs.timeline_open = open;
 }
 fn transport(app: &mut App, ui: &mut egui::Ui, state: FrameState, open: &mut bool) {
-    ui.horizontal(|ui| {
+    // Wraps onto a second row when the window is too narrow for every control.
+    ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.;
         if ui.add(egui::Button::new(if *open { "⏷" } else { "⏶" }).frame_when_inactive(false)).on_hover_text("Show / hide the keyframe track (Ctrl+T)").clicked() {
             *open = !*open;
@@ -795,7 +796,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, state: FrameState, open: &mut boo
             ui.label(egui::RichText::new(format!("{cached}/{n}")).small().color(theme::MUTED));
             ui.label(egui::RichText::new(&app.timeline_runtime.cache_status).small().color(theme::MUTED));
         }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        {
             let (text, color) = match state {
                 FrameState::NoKeys => ("no keyframes".to_string(), theme::MUTED),
                 FrameState::Keyed => (format!("frame {} · keyframe", app.experiment.timeline.frame), theme::KEY),
@@ -808,8 +809,7 @@ fn transport(app: &mut App, ui: &mut egui::Ui, state: FrameState, open: &mut boo
                 FrameState::Keyed => "This frame is a keyframe.",
                 FrameState::NoKeys => "Set a key to start an animation.",
             });
-
-        });
+        }
     });
 }
 

@@ -138,9 +138,7 @@ impl App {
                     views[i].visual.sphere = crate::sphere::Camera { enabled:true, ..Default::default() };
                 } else if views[i].detail.enabled && inspector::dense_applies(&views[i]) {
                     let canvas = panels[i].canvas;
-                    let julia = views[i].settings.source == Source::Julia;
-                    views[i].detail.reset_full_view(canvas[0] as f64 / canvas[1].max(1) as f64, julia);
-                    if crate::sieves::applies(views[i].settings.source) { let source=views[i].settings.source; crate::sieves::home(&mut views[i].detail,source); }
+                    detail_ui::home(&mut views[i], canvas[0] as f64 / canvas[1].max(1) as f64);
                     self.panels[i].detail.pilot_running = false;
                     self.panels[i].detail.force = true;
                 } else if panels[i].data.rows.is_empty() {
@@ -149,6 +147,8 @@ impl App {
                     visual::fit(&mut views[i], &panels[i].data);
                 }
             }
+            // A pixel image has no 3-D camera: resetting it means framing the whole picture.
+            Cmd::ResetCamera if self.experiment.views[i].detail.enabled && inspector::dense_applies(&self.experiment.views[i]) => self.run(Cmd::Fit, ctx),
             Cmd::ResetCamera => {
                 let (views, panels) = (&mut self.experiment.views, &self.panels);
                 nav::reset(&mut views[i], &panels[i].data);
@@ -217,13 +217,13 @@ impl App {
                 self.toast("Loaded preset: Lace snowflake (Ctrl+Z to undo)");
             }
             Cmd::Art(_) => {
-                presets::select_source(&mut self.experiment.views[i], Source::KochSnowflake);
+                presets::switch_source(&mut self.experiment.views[i], Source::KochSnowflake);
                 self.launch(i);
                 self.toast("Loaded preset: Koch snowflake (Ctrl+Z to undo)");
             }
             Cmd::Look(k) => (presets::LOOKS[k].2)(&mut self.experiment.views[i].visual),
             Cmd::Source(s) => {
-                presets::select_source(&mut self.experiment.views[i], s);
+                presets::switch_source(&mut self.experiment.views[i], s);
                 self.launch(i);
             }
             Cmd::Section(id) => {
@@ -559,9 +559,9 @@ impl App {
     }
     fn file_menu(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         ui.menu_button("File", |ui| {
-            if ui.button("New Project").on_hover_text("Default views. Undo (Ctrl+Z) restores the previous ones.").clicked() {
+            if ui.button("New Project").on_hover_text("A fresh Mandelbrot pixel image. Undo (Ctrl+Z) restores the previous ones.").clicked() {
                 self.project.path = None;
-                self.experiment = Experiment::default();
+                self.experiment = Experiment::starting();
                 self.panels = self.experiment.views.iter().map(|_| Panel::default()).collect();
                 self.active = 0;
                 self.animate = false;

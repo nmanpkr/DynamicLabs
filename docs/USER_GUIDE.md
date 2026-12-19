@@ -100,7 +100,7 @@ Known limitations: a bookmark taken at a timeline frame that is mid-way through 
 
 ## Deep zoom, navigation and rendering
 
-Open **Zoom / flight / render...** in the top bar for the selected panel. Enable **Pixel renderer** for dense Mandelbrot/Julia escape-time images. This samples pixels again as you zoom instead of magnifying the old point grid. Original magnitude 3D, points, fill and higher-dimensional projections remain available separately; choosing a Mandelbrot quick view returns to that viewer.
+Open **Zoom / flight / render...** in the top bar for the selected panel. Enable **Pixel renderer** for dense Mandelbrot/Julia escape-time images. This samples pixels again as you zoom instead of magnifying the old point grid. Original magnitude 3D, points, fill and higher-dimensional projections remain available separately; choosing a Mandelbrot quick view other than **Pixel image 2D** returns to that viewer.
 
 - Manual dense navigation: wheel zooms around the cursor, drag pans, WASD pans, Q/E zooms, double-click zooms, Alt-click sets the flight target. F5 renders a preview.
 - Real-time previews have selectable quality. Smooth or banded coloring and Ember, Spectrum or Grayscale palettes control visual complexity. Black pixels are unresolved at the selected iteration cap.
@@ -131,7 +131,7 @@ Older configurations without new projection settings retain their previous coord
 
 The earlier saved session proves the original mapping was **(input.re, input.im, magnitude)** at unit scale, resolution 160 and 180 iterations. The later **(output.re, output.im, input.im)** preset was a different mapping and was incorrectly described as restoration. Its numerical audit validated that different mapping, not visual equivalence to the earlier session.
 
-**Original magnitude 3D** now restores the original fields, sampling and saved camera. It is also the default for a new experiment and for selecting Mandelbrot as a source. Unchecking the 3D orbit camera drops the magnitude coordinate from the display, leaving exactly the familiar complex parameter plane. Classic 2D and escape-height remain separate choices. The orbit-output cloud is retained under **Experimental output mapping** and is explicitly labeled as different X/Y coordinates.
+**Original magnitude 3D** now restores the original fields, sampling and saved camera. New windows and projects open on the sharp 2D **Pixel image** instead (also under Load preset → Pixel image 2D), and choosing Mandelbrot or Julia while a pixel image is shown keeps showing one. Unchecking the 3D orbit camera drops the magnitude coordinate from the display, leaving exactly the familiar complex parameter plane. Classic 2D and escape-height remain separate choices. The orbit-output cloud is retained under **Experimental output mapping** and is explicitly labeled as different X/Y coordinates.
 
 Load `desktop/exports/mandelbrot-original-restored.json` for the saved earlier session, including the original camera and both panels. Its geometry is restored; the newer point depth testing can still change which overlapping points are visible. `run.bat` now launches `.cache/rust-restored/release/dynamics-lab.exe`, built separately so the running older viewer was not interrupted.
 

@@ -144,6 +144,10 @@ impl Default for Experiment {
     }
 }
 impl Experiment {
+    /// What a new window or project opens with.
+    fn starting() -> Self {
+        Self { views: vec![presets::starting_view()], ..Self::default() }
+    }
     /// Repair panel-dependent fields after loading or editing (names, layout bounds).
     fn normalize(&mut self) {
         self.names.resize(self.views.len(), String::new());
@@ -909,6 +913,10 @@ fn main() -> eframe::Result {
         Ok(lib) => startup.bookmarks = lib,
         Err(e) => eprintln!("Bookmark library not loaded: {e}"),
     }
+    // Launch patches keep merging into the plain defaults they were written for.
+    if !args.iter().any(|a| matches!(a.as_str(), "--panel" | "--left" | "--right")) {
+        startup.experiment = Experiment::starting();
+    }
     if let Err(e) = control::startup(&mut startup, &args) {
         eprintln!("Launch error: {e}");
         std::process::exit(2);
@@ -1052,6 +1060,48 @@ mod tests {
         run(&mut app);
         app.experiment.views[0].settings.c[0] = 0.6;
         assert!(app.export().is_err());
+    }
+    #[test]
+    fn sidebar_keeps_its_width_for_every_source_and_mode() {
+        let ctx = egui::Context::default();
+        theme::apply(&ctx);
+        let mut frame = eframe::Frame::_new_kittest();
+        let mut app = App { experiment: Experiment::starting(), ..App::default() };
+        for s in &inspector::SECTIONS {
+            app.prefs.sections.insert(s.id.into(), true);
+        }
+        for source in SOURCES {
+            presets::switch_source(&mut app.experiment.views[0], source);
+            for pixels in [false, true] {
+                app.experiment.views[0].detail.enabled = pixels;
+                for _ in 0..3 {
+                    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(1500., 860.))), ..Default::default() };
+                    let _ = ctx.run_ui(input, |ui| eframe::App::ui(&mut app, ui, &mut frame));
+                }
+                assert!((app.prefs.sidebar_width - 330.).abs() < 1., "{source:?}, pixels {pixels}: {}", app.prefs.sidebar_width);
+            }
+        }
+    }
+    #[test]
+    fn every_source_opens_with_something_to_see() {
+        let mut empty = vec![];
+        for source in SOURCES {
+            let mut v = presets::starting_view();
+            presets::switch_source(&mut v, source);
+            if v.detail.enabled && inspector::dense_applies(&v) {
+                continue;
+            }
+            let data = generate(&v.settings).unwrap();
+            visual::fit(&mut v, &data);
+            let image = render3d::render_scene(&data, &v.settings, &v, [400, 300], 1);
+            let [r, g, b] = v.visual.background;
+            let lit = image.pixels.iter().filter(|c| **c != Color32::from_rgb(r, g, b)).count();
+            eprintln!("{source:?}: {lit} of 120000 pixels drawn");
+            if lit < 100 {
+                empty.push((source, lit));
+            }
+        }
+        assert!(empty.is_empty(), "almost nothing drawn: {empty:?}");
     }
     #[test]
     fn all_sources_bounded_generation() {

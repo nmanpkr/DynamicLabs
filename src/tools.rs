@@ -1134,36 +1134,61 @@ fn paint(app: &mut App, i: usize, painter: egui::Painter, map: &Map, pointer: Op
 }
 
 fn toolbar(app: &mut App, ui: &mut egui::Ui, rect: egui::Rect, i: usize) {
-    let at = rect.left_top() + Vec2::new(8., 44.);
+    // Below the panel's header, which has two rows in a small panel, and above its status line.
+    // Buttons that do not fit in one column continue in the next.
+    let at = rect.left_top() + Vec2::new(8., if rect.width() < 420. { 80. } else { 44. });
+    let rows = ((rect.bottom() - at.y - 52.) / 30.).floor() as usize;
+    if rows < 2 {
+        return tool_keys(app, ui, i);
+    }
+    let columns = (TOOLS.len() + 3).div_ceil(rows);
     let area = egui::Area::new(egui::Id::new(("tools", i))).fixed_pos(at).order(egui::Order::Middle).constrain_to(rect);
     area.show(ui.ctx(), |ui| {
         egui::Frame::new().fill(Color32::from_black_alpha(170)).corner_radius(6.).inner_margin(4.).show(ui, |ui| {
             ui.spacing_mut().item_spacing = Vec2::splat(2.);
-            let st = &mut app.panels[i].tools;
-            for (t, icon, tip) in TOOLS {
-                let b = egui::Button::selectable(st.tool == t, egui::RichText::new(icon).size(16.)).min_size(Vec2::splat(28.));
-                if ui.add(b).on_hover_text(tip).clicked() {
-                    st.tool = t;
+            let mut at = 0;
+            egui::Grid::new(("tool-strip", i)).num_columns(columns).spacing(Vec2::splat(2.)).min_col_width(0.).show(ui, |ui| {
+                let mut next = |ui: &mut egui::Ui| {
+                    at += 1;
+                    if at % columns == 0 {
+                        ui.end_row();
+                    }
+                };
+                let st = &mut app.panels[i].tools;
+                for (t, icon, tip) in TOOLS {
+                    let b = egui::Button::selectable(st.tool == t, egui::RichText::new(icon).size(16.)).min_size(Vec2::splat(28.));
+                    if ui.add(b).on_hover_text(tip).clicked() {
+                        st.tool = t;
+                    }
+                    next(ui);
                 }
-            }
-            let b = egui::Button::selectable(st.tool == Tool::Dive, " ").min_size(Vec2::splat(28.));
-            let r = ui.add(b).on_hover_text("Dive (Z): zoom in by an exact factor in scientific notation (e.g. 1e50), straight away or animated, towards the centre or a clicked point");
-            let col = ui.style().interact_selectable(&r, st.tool == Tool::Dive).fg_stroke.color;
-            dive_icon(ui.painter(), r.rect.center(), col);
-            if r.clicked() {
-                st.tool = if st.tool == Tool::Dive { Tool::Navigate } else { Tool::Dive };
-            }
-            ui.separator();
-            let marks = app.experiment.views[i].marks.len();
-            if ui.add_enabled(marks > 0, egui::Button::new(egui::RichText::new("🗐").size(16.)).min_size(Vec2::splat(28.))).on_hover_text(format!("Measurements ({marks}): list, copy, export CSV")).clicked() {
-                app.tools_window = Some(i);
-            }
-            if ui.add_enabled(marks > 0, egui::Button::new(egui::RichText::new("🗑").size(16.)).min_size(Vec2::splat(28.))).on_hover_text("Clear all marks on this panel (Ctrl+Z undoes)").clicked() {
-                app.experiment.views[i].marks.clear();
-                app.panels[i].tools = State { tool: app.panels[i].tools.tool, ..Default::default() };
-            }
+                let b = egui::Button::selectable(st.tool == Tool::Dive, " ").min_size(Vec2::splat(28.));
+                let r = ui.add(b).on_hover_text("Dive (Z): zoom in by an exact factor in scientific notation (e.g. 1e50), straight away or animated, towards the centre or a clicked point");
+                let col = ui.style().interact_selectable(&r, st.tool == Tool::Dive).fg_stroke.color;
+                dive_icon(ui.painter(), r.rect.center(), col);
+                if r.clicked() {
+                    st.tool = if st.tool == Tool::Dive { Tool::Navigate } else { Tool::Dive };
+                }
+                next(ui);
+                if columns == 1 {
+                    ui.separator();
+                    ui.end_row();
+                }
+                let marks = app.experiment.views[i].marks.len();
+                if ui.add_enabled(marks > 0, egui::Button::new(egui::RichText::new("🗐").size(16.)).min_size(Vec2::splat(28.))).on_hover_text(format!("Measurements ({marks}): list, copy, export CSV")).clicked() {
+                    app.tools_window = Some(i);
+                }
+                next(ui);
+                if ui.add_enabled(marks > 0, egui::Button::new(egui::RichText::new("🗑").size(16.)).min_size(Vec2::splat(28.))).on_hover_text("Clear all marks on this panel (Ctrl+Z undoes)").clicked() {
+                    app.experiment.views[i].marks.clear();
+                    app.panels[i].tools = State { tool: app.panels[i].tools.tool, ..Default::default() };
+                }
+            });
         });
     });
+    tool_keys(app, ui, i);
+}
+fn tool_keys(app: &mut App, ui: &egui::Ui, i: usize) {
     // Keyboard shortcuts while the panel is active and no text field has focus.
     if app.active == i && !ui.ctx().egui_wants_keyboard_input() {
         let keys = [(egui::Key::N, Tool::Navigate), (egui::Key::P, Tool::Point), (egui::Key::R, Tool::Ruler), (egui::Key::B, Tool::Box), (egui::Key::O, Tool::Orbit), (egui::Key::Y, Tool::Ray), (egui::Key::E, Tool::Contour), (egui::Key::Z, Tool::Dive)];

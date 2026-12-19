@@ -211,6 +211,9 @@ fn strip(app: &mut App, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.x = 4.;
         let visible = app.experiment.layout.visible();
         let mut action: Option<(usize, &str)> = None;
+        // Tabs scroll when they do not fit beside the layout buttons.
+        let room = (ui.available_width() - 315.).max(80.);
+        egui::ScrollArea::horizontal().id_salt("panel-tabs").max_width(room).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
         for i in 0..app.panel_count() {
             if let Some((j, text)) = &mut app.workspace_ui.renaming {
                 if *j == i {
@@ -318,6 +321,7 @@ fn strip(app: &mut App, ui: &mut egui::Ui) {
         })
         .response
         .on_hover_text("Add a panel");
+        });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 3.;
             let g = app.experiment.layout.clone();
@@ -938,6 +942,8 @@ fn hud(
     let mut start_drag = false;
     let mut maximize = false;
     let name = app.panel_name(i);
+    // In a small panel the buttons go on a second row instead of covering the title.
+    let nav_top = if compact { 42. } else { 8. };
     egui::Area::new(egui::Id::new(("hud-title", i)))
         .order(egui::Order::Middle)
         .fixed_pos(rect.left_top() + egui::vec2(8., 8.))
@@ -1003,11 +1009,14 @@ fn hud(
     egui::Area::new(egui::Id::new(("hud-nav", i)))
         .order(egui::Order::Middle)
         .pivot(egui::Align2::RIGHT_TOP)
-        .fixed_pos(rect.right_top() + egui::vec2(-8., 8.))
+        .fixed_pos(rect.right_top() + egui::vec2(-8., nav_top))
         .constrain_to(rect)
         .show(ctx, |ui| {
             hud_pill(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.;
+                if compact {
+                    ui.spacing_mut().button_padding.x = 4.;
+                }
                 if !dense {
                     let three = nav::camera_is_3d(&app.experiment.views[i]);
                     for (mode, label, short, hint) in [
@@ -1050,21 +1059,23 @@ fn hud(
                 .response
                 .on_hover_text("Samples, preview size and antialiasing for this panel");
                 let rt = app.panels[i].realtime.is_some();
-                if ui
+                if !compact && ui
                     .add(egui::Button::selectable(rt, egui::RichText::new("⏱").small()))
                     .on_hover_text(if rt { "Realtime on: Time nodes follow a running clock and the view updates every frame. Click to stop (back to timeline time)." } else { "Realtime: run a clock for Time nodes so the node pipeline animates live (spin, pulse, morph). Off = Time follows the timeline, as in renders." })
                     .clicked()
                 {
                     action = Some("realtime");
                 }
-                if ui
+                // Also on the Home key, and a double-click on the title.
+                let tiny = rect.width() < 230.;
+                if !tiny && ui
                     .add(egui::Button::new(egui::RichText::new("⌖").small()))
                     .on_hover_text("Fit view to data (Home)")
                     .clicked()
                 {
                     action = Some("fit");
                 }
-                if ui
+                if !compact && ui
                     .add(egui::Button::new(egui::RichText::new("★").small()))
                     .on_hover_text("Bookmark this view (Ctrl+D)")
                     .clicked()
@@ -1076,7 +1087,7 @@ fn hud(
                 } else {
                     ("🗖", "Maximize this panel (Ctrl+M)")
                 };
-                if ui
+                if !tiny && ui
                     .add(egui::Button::new(egui::RichText::new(icon).small()))
                     .on_hover_text(hint)
                     .clicked()
@@ -1084,6 +1095,17 @@ fn hud(
                     action = Some("maximize");
                 }
                 ui.menu_button(egui::RichText::new("☰").small(), |ui| {
+                    if compact {
+                        if ui.button("★ Bookmark this view…").clicked() {
+                            action = Some("bookmark");
+                            ui.close();
+                        }
+                        if ui.selectable_label(rt, "⏱ Realtime clock").clicked() {
+                            action = Some("realtime");
+                            ui.close();
+                        }
+                        ui.separator();
+                    }
                     if ui.button("⊞ Nodes (mapping & colour)").on_hover_text("Switch this panel to the colouring / mapping node editor").clicked() {
                         action = Some("nodes");
                         ui.close();

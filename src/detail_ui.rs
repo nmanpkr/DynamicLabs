@@ -112,12 +112,32 @@ fn gradient_editor(ui: &mut egui::Ui, stops: &mut Vec<detail::Stop>, i: usize) {
     });
 }
 /// Frame the IFS attractor: centre on its bounding box with a little margin.
-fn fit_ifs(c: &mut Config) {
+fn fit_ifs(c: &mut Config, aspect: f64) {
     let Some(sys) = &c.ifs else { return };
     let b = sys.bounds();
     c.center = [format!("{:.12}", (b[0] + b[1]) / 2.), format!("{:.12}", (b[2] + b[3]) / 2.)];
-    // Fit the taller dimension assuming a 16:9 panel.
-    c.set_log10_span(((b[1] - b[0]).max((b[3] - b[2]) * 16. / 9.) * 1.15).max(1e-9).log10());
+    c.set_log10_span(((b[1] - b[0]).max((b[3] - b[2]) * aspect) * 1.15).clamp(1e-9, 20.).log10());
+}
+/// Frame the whole picture this panel shows, in a panel of the given width / height.
+pub fn home(v: &mut View, aspect: f64) {
+    let aspect = if aspect.is_finite() && aspect > 0. { aspect } else { 1. };
+    let source = v.settings.source;
+    let c = &mut v.detail;
+    c.reset_full_view(aspect, source == Source::Julia);
+    if crate::sieves::applies(source) {
+        crate::sieves::home(c, source);
+        // Their own width suits a square panel; the height must fit a wide one too.
+        let height = if source == Source::KochSnowflake { 1.3 } else { 1.12 };
+        c.span = c.span.max(height * aspect).min(20.);
+    } else if c.ifs.is_some() {
+        fit_ifs(c, aspect);
+    } else if c.lyapunov.is_some() {
+        c.center = ["3.4".into(), "3.4".into()];
+        c.set_log10_span(1.2f64.log10());
+    } else if c.buddhabrot.is_some() {
+        c.center = ["0".into(), "-0.4".into()];
+        c.set_log10_span(3.2f64.log10());
+    }
 }
 /// Resample a smaller region around the selected sample. This is what reveals new detail;
 /// camera zoom alone only magnifies existing samples.
@@ -168,11 +188,10 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
         return;
     }
     theme::subheading(ui, "Location");
-    if ui.add(theme::reset(if v.settings.source == Source::Mandelbrot { "Home: whole Mandelbrot set" } else if v.settings.source == Source::Julia { "Home: whole Julia set" } else { "Home: whole fractal" }))
+    if ui.add(theme::reset(if v.detail.ifs.is_some() || v.detail.lyapunov.is_some() || v.detail.buddhabrot.is_some() { "Home: whole picture" } else if v.settings.source == Source::Mandelbrot { "Home: whole Mandelbrot set" } else if v.settings.source == Source::Julia { "Home: whole Julia set" } else { "Home: whole fractal" }))
         .on_hover_text("Centre and zoom out to the whole set. Clears extended zoom depth; keeps colours and quality. Does not change timeline keys.")
         .clicked() {
-        v.detail.reset_full_view(canvas[0] as f64 / canvas[1].max(1) as f64, v.settings.source == Source::Julia);
-        if crate::sieves::applies(v.settings.source) { crate::sieves::home(&mut v.detail,v.settings.source); }
+        home(v, canvas[0] as f64 / canvas[1].max(1) as f64);
         s.pilot_running = false;
         s.force = true;
     }
@@ -393,7 +412,7 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
                     v.detail.ifs = on.then(crate::ifs::System::default);
                     v.detail.raymarch = None;
                     if on {
-                        fit_ifs(&mut v.detail);
+                        fit_ifs(&mut v.detail, canvas[0] as f64 / canvas[1].max(1) as f64);
                     }
                 }
             });
@@ -404,12 +423,12 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
                             if ui.button(name).clicked() {
  ui.close();
                                 v.detail.ifs = crate::ifs::preset(name);
-                                fit_ifs(&mut v.detail);
+                                fit_ifs(&mut v.detail, canvas[0] as f64 / canvas[1].max(1) as f64);
                             }
                         }
                     });
                     if ui.button("⛶ Fit").on_hover_text("Frame the whole attractor").clicked() {
-                        fit_ifs(&mut v.detail);
+                        fit_ifs(&mut v.detail, canvas[0] as f64 / canvas[1].max(1) as f64);
                     }
                 });
                 let sys = v.detail.ifs.as_mut().unwrap();
@@ -1424,7 +1443,7 @@ pub fn preview_quality(app: &mut App, ui: &mut egui::Ui, i: usize) {
             d.preview_height = d.preview_height.min(detail::MAX_PREVIEW_PIXELS / d.preview_width.max(1));
         });
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new("Antialiasing").color(theme::MUTED));
         for (n, label) in [(1, "Off"), (2, "2×2"), (3, "3×3"), (4, "4×4"), (6, "6×6"), (8, "8×8")] {
             ui.selectable_value(&mut v.detail.supersample, n, label)

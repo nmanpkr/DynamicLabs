@@ -232,7 +232,7 @@ pub fn segmented<T: PartialEq + Copy>(
     options: &[(T, &str, &str)],
 ) -> bool {
     let mut changed = false;
-    ui.horizontal(|ui| {
+    let mut buttons = |ui: &mut egui::Ui| {
         ui.spacing_mut().item_spacing.x = 2.;
         for (option, label, hint) in options {
             let selected = *value == *option;
@@ -249,7 +249,13 @@ pub fn segmented<T: PartialEq + Copy>(
                 changed = true;
             }
         }
-    });
+    };
+    // Inside a wrapping row the options wrap with it; a nested row would be cut off instead.
+    if ui.layout().main_wrap() {
+        buttons(ui);
+    } else {
+        ui.horizontal(buttons);
+    }
     changed
 }
 
@@ -262,7 +268,8 @@ pub fn row<R>(
 ) -> R {
     ui.label(RichText::new(label).color(MUTED))
         .on_hover_text(hint);
-    let r = ui.horizontal(add).inner;
+    // The outer column gives the grid the full height of a row that wraps.
+    let r = ui.vertical(|ui| ui.horizontal_wrapped(add).inner).inner;
     ui.end_row();
     r
 }

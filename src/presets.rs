@@ -1,6 +1,7 @@
 use super::*;
 #[derive(Clone, Copy)]
 pub enum MandelbrotPreset {
+    Pixels,
     Original,
     Classic,
     Folded,
@@ -38,6 +39,7 @@ impl MandelbrotPreset {
         v.zoom = 1.;
         v.pan = [0.; 2];
         match self {
+            Self::Pixels => show_pixels(&mut v),
             Self::Bifurcation => { select_source(&mut v,Source::MandelbrotBifurcation); }
             Self::Original => {
                 v.settings.resolution = 160;
@@ -76,7 +78,7 @@ impl MandelbrotPreset {
     }
 }
 /// Mandelbrot quick views in menu order: (name, description). Index matches `QUICK_PRESETS`.
-pub const QUICK_VIEWS: [(&str, &str); 5] = [
+pub const QUICK_VIEWS: [(&str, &str); 6] = [
     (
         "Original magnitude 3D",
         "(Re c, Im c, |z_stop|), 160² samples, 180 iterations, original camera",
@@ -94,13 +96,15 @@ pub const QUICK_VIEWS: [(&str, &str); 5] = [
         "Different X/Y: (Re z_stop, Im z_stop, Im c) — not the parameter plane",
     ),
     ("Bifurcation 3D","Lift late orbit branches above the complex parameter plane; colour by detected period"),
+    ("Pixel image 2D", "The whole set as a sharp image, recomputed as you zoom. What the app opens with"),
 ];
-pub const QUICK_PRESETS: [MandelbrotPreset; 5] = [
+pub const QUICK_PRESETS: [MandelbrotPreset; 6] = [
     MandelbrotPreset::Original,
     MandelbrotPreset::Classic,
     MandelbrotPreset::Height,
     MandelbrotPreset::Folded,
     MandelbrotPreset::Bifurcation,
+    MandelbrotPreset::Pixels,
 ];
 /// Appearance-only looks: they never touch sources, field mappings or cameras.
 pub const LOOKS: [(&str, &str, fn(&mut visual::Visual)); 5] = [
@@ -281,6 +285,16 @@ pub fn select_source(v: &mut View, source: Source) {
         Source::QuadraticOrbit | Source::AdditiveZeta => {
             v.transform.axes = [2, 3, 6];
         }
+        Source::MandelbulbOrbit => {
+            v.settings.steps = 180;
+            v.transform.axes = [2, 3, 9];
+            v.transform.color = 6;
+            v.visual.lines = true;
+            // The orbit of 0 never moves; this one keeps wandering without escaping.
+            if v.settings.bulb_center == [0.; 3] {
+                v.settings.bulb_center = [0.38, -0.26, 0.56];
+            }
+        }
         _ => {
             v.settings.resolution = 160;
             v.settings.steps = 180;
@@ -293,11 +307,48 @@ pub fn select_source(v: &mut View, source: Source) {
         }
     }
 }
+/// Show the Mandelbrot or Julia set of `v` as a flat pixel image framing the whole set.
+fn show_pixels(v: &mut View) {
+    v.detail.ifs = None;
+    v.detail.raymarch = None;
+    v.detail.lyapunov = None;
+    v.detail.buddhabrot = None;
+    v.detail.enabled = true;
+    v.detail.iterations = v.detail.iterations.max(detail::Config::default().iterations);
+    v.three_d = false;
+    v.visual.dimensions = 2;
+    // Wide enough for a maximised window's panel; Home fits the exact shape.
+    detail_ui::home(v, 1.75);
+}
+/// What a new window or project opens with: the Mandelbrot set as a sharp pixel image.
+/// `View::default()` stays as it is, because files and remote control fill gaps from it.
+pub fn starting_view() -> View {
+    let mut v = MandelbrotPreset::Pixels.view(&View::default());
+    v.detail.preview_width = 0;
+    v.detail.supersample = 2;
+    v
+}
+/// `select_source` for a person choosing a source: a panel showing a pixel image keeps
+/// showing one when the new source has it, and nothing is left over from the old source.
+pub fn switch_source(v: &mut View, source: Source) {
+    let pixels = v.detail.enabled && inspector::dense_applies(v);
+    // Geometric fractals keep their construction depth in the iteration cap.
+    if crate::sieves::applies(v.settings.source) {
+        v.detail.iterations = detail::Config::default().iterations;
+    }
+    v.detail.ifs = None;
+    v.detail.raymarch = None;
+    v.detail.lyapunov = None;
+    v.detail.buddhabrot = None;
+    select_source(v, source);
+    if pixels && matches!(source, Source::Mandelbrot | Source::Julia) {
+        show_pixels(v);
+    }
+}
 /// Starting points for new panels: (menu label, view).
 pub fn templates() -> Vec<(&'static str, View)> {
     let original = MandelbrotPreset::Original.view(&View::default());
-    let mut dense = MandelbrotPreset::Classic.view(&View::default());
-    dense.detail.enabled = true;
+    let dense = starting_view();
     let mut deep = dense.clone();
     deep.detail.center = ["-0.743643887037151".into(), "0.131825904205330".into()];
     deep.detail.span = 2e-4;
@@ -305,8 +356,8 @@ pub fn templates() -> Vec<(&'static str, View)> {
     let mut julia = MandelbrotPreset::Classic.view(&View::default());
     julia.settings.source = Source::Julia;
     julia.settings.bounds = [-1.6, 1.6, -1.2, 1.2];
-    julia.detail.enabled = true;
-    julia.detail.center = ["0".into(), "0".into()];
+    julia.detail = starting_view().detail;
+    detail_ui::home(&mut julia, 1.75);
     let mut bulb = View::default();
     select_source(&mut bulb, Source::Mandelbulb);
     let mut zeta = View::default();
@@ -335,6 +386,28 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn opens_on_the_pixel_image_and_keeps_it_across_sources() {
+        let mut v = starting_view();
+        assert!(v.detail.enabled && !v.three_d && v.visual.dimensions == 2);
+        crate::control::validate_view(&v).unwrap();
+        assert!(v.detail.span / 1.75 >= 2.4, "the whole set fits a maximised panel");
+        switch_source(&mut v, Source::Julia);
+        assert!(v.detail.enabled && !v.three_d, "Julia stays a pixel image");
+        assert_eq!(v.detail.center, ["0", "0"]);
+        switch_source(&mut v, Source::KochSnowflake);
+        assert!(v.detail.iterations < 32);
+        switch_source(&mut v, Source::Mandelbrot);
+        assert!(v.detail.enabled);
+        assert_eq!(v.detail.iterations, detail::Config::default().iterations, "construction depth is not an iteration cap");
+        lace_snowflake(&mut v);
+        switch_source(&mut v, Source::Julia);
+        assert!(v.detail.ifs.is_none(), "the lace drawing does not cover the next source");
+        // Points stay points.
+        let mut points = MandelbrotPreset::Original.view(&View::default());
+        switch_source(&mut points, Source::Julia);
+        assert!(!points.detail.enabled);
+    }
     /// Points from the node graph must equal the native source's, value for value.
     fn same(a: &[[f64; 3]], b: &[[f64; 3]], what: &str) {
         assert_eq!(a.len(), b.len(), "{what}: sample counts");
