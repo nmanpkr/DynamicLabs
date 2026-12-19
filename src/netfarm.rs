@@ -144,12 +144,14 @@ impl Drop for Discovery {
     }
 }
 
-fn send(stream: &mut TcpStream, v: serde_json::Value) -> Result<(), String> {
+// Reading and writing share one socket by reference. Do not use `try_clone` here: on Windows the
+// clone is inherited by child processes (FFmpeg), which keeps the connection open until they exit.
+fn send(stream: &mut &TcpStream, v: serde_json::Value) -> Result<(), String> {
     let mut line = v.to_string();
     line.push('\n');
     stream.write_all(line.as_bytes()).map_err(|e| e.to_string())
 }
-fn recv(reader: &mut BufReader<TcpStream>) -> Result<serde_json::Value, String> {
+fn recv(reader: &mut BufReader<&TcpStream>) -> Result<serde_json::Value, String> {
     let mut line = String::new();
     if reader.read_line(&mut line).map_err(|e| e.to_string())? == 0 {
         return Err("Connection closed".into());
@@ -237,8 +239,8 @@ pub fn host_on(checkpoint: PathBuf, port: u16, code: Option<String>) -> Result<H
 fn serve(stream: TcpStream, checkpoint: &Path, code: &str, stop: &AtomicBool, stats: &Mutex<HostStats>, key: &str) -> Result<(), String> {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(600)));
-    let mut out = stream.try_clone().map_err(|e| e.to_string())?;
-    let mut reader = BufReader::new(stream);
+    let mut out = &stream;
+    let mut reader = BufReader::new(&stream);
     let hello = recv(&mut reader)?;
     if hello["code"].as_str() != Some(code) {
         let _ = send(&mut out, serde_json::json!({"error":"wrong join code"}));
@@ -320,8 +322,8 @@ fn serve(stream: TcpStream, checkpoint: &Path, code: &str, stop: &AtomicBool, st
 /// number of frames rendered here.
 pub fn join(addr: SocketAddr, code: &str, cancel: &AtomicBool, rendered: &AtomicUsize, status: &Mutex<String>) -> Result<usize, String> {
     let stream = TcpStream::connect_timeout(&addr, Duration::from_secs(5)).map_err(|e| format!("Cannot reach {addr}: {e}"))?;
-    let mut out = stream.try_clone().map_err(|e| e.to_string())?;
-    let mut reader = BufReader::new(stream);
+    let mut out = &stream;
+    let mut reader = BufReader::new(&stream);
     send(&mut out, serde_json::json!({"code": code, "name": Announce::local().host}))?;
     let hello = recv(&mut reader)?;
     if let Some(e) = hello["error"].as_str() {
@@ -384,7 +386,18 @@ mod tests {
         let (stop, n, st) = (AtomicBool::new(false), AtomicUsize::new(0), Mutex::new(String::new()));
         assert!(join(addr, "000000x", &stop, &n, &st).is_err());
         // The helper renders every frame (nothing else is working on the job).
-        let got = join(addr, &host.code, &stop, &n, &st).unwrap();
+        // Meanwhile a long-lived child process starts, as FFmpeg does during an export: it must not
+        // inherit the connection and hold it open after the helper leaves.
+        let (got, child) = std::thread::scope(|s| {
+            let child = s.spawn(|| {
+                while n.load(Ordering::Relaxed) == 0 {
+                    std::thread::yield_now();
+                }
+                let (program, args) = if cfg!(windows) { ("ping", ["-n", "60", "127.0.0.1"]) } else { ("ping", ["-c", "60", "127.0.0.1"]) };
+                std::process::Command::new(program).args(args).stdout(std::process::Stdio::null()).spawn().ok()
+            });
+            (join(addr, &host.code, &stop, &n, &st).unwrap(), child.join().unwrap())
+        });
         assert_eq!(got, 8);
         let scratch = path.parent().unwrap();
         for k in 0..8 {
@@ -394,10 +407,15 @@ mod tests {
         assert_eq!(host.stats.lock().unwrap().received, 8);
         // The helper disconnected, so it is no longer listed as a worker.
         let t0 = std::time::Instant::now();
-        while !host.stats.lock().unwrap().workers_info().is_empty() && t0.elapsed() < Duration::from_secs(5) {
+        while !host.stats.lock().unwrap().workers_info().is_empty() && t0.elapsed() < Duration::from_secs(20) {
             std::thread::sleep(Duration::from_millis(50));
         }
-        assert!(host.stats.lock().unwrap().workers_info().is_empty());
+        let unlisted = host.stats.lock().unwrap().workers_info().is_empty();
+        if let Some(mut child) = child {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        assert!(unlisted, "helper still listed {:?} after it left", t0.elapsed());
     }
     /// Real broadcast on this machine: a second instance is heard by the first.
     #[test]
