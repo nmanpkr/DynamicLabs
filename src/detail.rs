@@ -407,8 +407,9 @@ impl Config {
             || self.lyapunov.as_ref().is_some_and(|s| s.validate().is_err())
             || self.buddhabrot.as_ref().is_some_and(|s| s.validate().is_err())
             || !(1..=MAX_ITERATIONS).contains(&self.iterations)
-            || !(self.preview_width == 0 || (160..=4096).contains(&self.preview_width))
-            || !(self.preview_height == 0 || (90..=4096).contains(&self.preview_height))
+            || !(self.preview_width == 0 || (160..=MAX_PREVIEW_SIDE).contains(&self.preview_width))
+            || !(self.preview_height == 0 || (90..=MAX_PREVIEW_SIDE).contains(&self.preview_height))
+            || self.preview_width * self.preview_height > MAX_PREVIEW_PIXELS
             || !self.output_size.iter().all(|n| (32..=4096).contains(n))
             || self.output_size[0] * self.output_size[1] > 9_000_000
             || !(1..=MAX_SAMPLES).contains(&self.supersample)
@@ -2871,6 +2872,24 @@ fn formula_perturb_from(f: &crate::formula::Program, zref: &[num_complex::Comple
 /// Largest single render request (per side, total pixels).
 const MAX_SIDE: usize = 4096;
 const MAX_PIXELS: usize = 9_000_000;
+/// Largest live preview: 8K in either orientation.
+pub const MAX_PREVIEW_SIDE: usize = 7680;
+pub const MAX_PREVIEW_PIXELS: usize = 7680 * 4320;
+/// Whether one `render` call accepts this size; larger frames go through `render_tiled`.
+pub fn fits_single(size: [usize; 2]) -> bool {
+    size[0] <= MAX_SIDE && size[1] <= MAX_SIDE && size[0] * size[1] <= MAX_PIXELS
+}
+/// A live preview too large for one `render` call, rendered by tiles. No field is retained,
+/// so colour edits re-render, and the unresolved count is not available.
+pub fn render_large_preview(request: Request, cancel: &AtomicBool, progress: &AtomicUsize) -> Result<Frame, String> {
+    request.config.validate()?;
+    if request.sieve.is_some() {
+        return Err("This view supports previews up to 4096 px per side and 9 megapixels".into());
+    }
+    let started = std::time::Instant::now();
+    let image = render_tiled(request.clone(), 2048, cancel, progress)?;
+    Ok(Frame { ifs_backend: None, skipped: 0, image, field: None, key: None, request, unresolved: 0, escaped_iterations: None, elapsed: started.elapsed().as_secs_f64() })
+}
 /// Largest tiled final image (per side, total pixels).
 pub const MAX_TILED_SIDE: usize = 16384;
 pub const MAX_TILED_PIXELS: usize = 200_000_000;
@@ -2889,7 +2908,7 @@ pub fn render_tiled(request: Request, tile: usize, cancel: &AtomicBool, progress
     }
     let cfg = &request.config;
     if cfg.relative_colour || cfg.histogram {
-        return Err("Relative-to-frame and histogram colouring depend on the whole frame, so they are not available for tiled (very large) renders; untick them for this export".into());
+        return Err("Relative-to-frame and histogram colouring depend on the whole frame, so they are not available for tiled (very large) renders; untick them or choose a smaller size".into());
     }
     if cfg.raymarch.is_some() || request.sphere.is_some() || request.exp_band.is_some() {
         return Err("Very large (tiled) renders support pixel-plane views (escape-time, formulas, IFS, Lyapunov), not the 3D camera or sphere mapping".into());

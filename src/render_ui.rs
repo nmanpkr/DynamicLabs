@@ -471,6 +471,7 @@ fn image_tab(app: &mut App, ui: &mut egui::Ui) {
             for (w, h, label) in [
                 (1920, 1080, "HD"),
                 (3840, 2160, "4K"),
+                (7680, 4320, "8K"),
                 (2048, 2048, "Square"),
             ] {
                 if ui.small_button(label).clicked() {

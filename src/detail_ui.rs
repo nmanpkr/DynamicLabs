@@ -788,10 +788,11 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
 /// Preview height: the fixed custom height when set (and the width is not native), otherwise
 /// the panel's aspect ratio applied to `width`.
 pub fn preview_height(c: &detail::Config, width: usize, panel: [f64; 2]) -> usize {
+    let most = detail::MAX_PREVIEW_SIDE.min(detail::MAX_PREVIEW_PIXELS / width.max(1));
     if c.preview_height > 0 && c.preview_width > 0 {
-        c.preview_height.clamp(1, 4096)
+        c.preview_height.clamp(1, most)
     } else {
-        ((width as f64 * panel[1] / panel[0].max(1.)).round() as usize).clamp(1, 4096)
+        ((width as f64 * panel[1] / panel[0].max(1.)).round() as usize).clamp(1, most)
     }
 }
 pub fn fit_width(rect: egui::Rect, size: [usize; 2]) -> egui::Rect {
@@ -1030,7 +1031,7 @@ pub fn draw(
                             }
                             state.coarse_rx = None;
                             let note = format!(
-                                "{}×{} | {}×{} AA | {}{} | {:.2}s | {} unresolved samples",
+                                "{}×{} | {}×{} AA | {}{} | {:.2}s{}",
                                 frame.image.size[0],
                                 frame.image.size[1],
                                 frame.request.samples,
@@ -1038,7 +1039,7 @@ pub fn draw(
                                 frame.ifs_backend.map(str::to_string).unwrap_or_else(|| format!("{:?}", frame.request.precision())),
                                 if frame.skipped > 0 { format!(" (series skipped {})", frame.skipped) } else { String::new() },
                                 frame.elapsed,
-                                frame.unresolved
+                                if detail::fits_single(frame.request.size) { format!(" | {} unresolved samples", frame.unresolved) } else { " | tiled".into() }
                             );
                             if let Some(texture) = &mut state.texture {
                                 texture.set(frame.image, crate::sphere::texture_options());
@@ -1189,7 +1190,11 @@ pub fn draw(
                             let _ = ptx.send(frame);
                         }
                     }
-                    let result = render_frame(desired, &progress);
+                    let result = if detail::fits_single(desired.size) {
+                        render_frame(desired, &progress)
+                    } else {
+                        detail::render_large_preview(desired, &cancel, &progress)
+                    };
                     let _ = tx.send(result);
                 });
             }
@@ -1253,8 +1258,53 @@ mod tests {
         c.preview_height = 1080;
         assert_eq!(super::preview_height(&c, 1920, [800., 400.]), 1080, "custom height is exact");
         assert!(c.validate().is_ok(), "1920x1080 preview is a valid config");
+        (c.preview_width, c.preview_height) = (7680, 4320);
+        assert_eq!(super::preview_height(&c, 7680, [800., 400.]), 4320);
+        assert!(c.validate().is_ok(), "8K preview is a valid config");
+        c.preview_height = 7680;
+        assert!(c.validate().is_err(), "more pixels than 8K is rejected");
         c.preview_width = 0;
         assert_eq!(super::preview_height(&c, 1000, [800., 400.]), 500, "native ignores custom height");
+    }
+    /// Where each piece of text was painted in one frame of the real quality section.
+    fn quality_frame(ctx: &egui::Context, app: &mut App, events: Vec<Event>) -> Vec<(String, Pos2)> {
+        let raw = RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(900., 600.))), events, ..Default::default() };
+        let out = ctx.run_ui(raw, |ui| super::preview_quality(app, ui, 0));
+        out.shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) => Some((t.galley.text().to_string(), t.pos + t.galley.size() / 2.)),
+            _ => None,
+        }).collect()
+    }
+    #[test]
+    fn custom_shows_size_fields_from_every_preset() {
+        for size in [(280, 0), (1920, 1080), (3840, 2160), (7680, 4320), (0, 0)] {
+            let ctx = egui::Context::default();
+            let mut app = App::default();
+            (app.experiment.views[0].detail.preview_width, app.experiment.views[0].detail.preview_height) = size;
+            quality_frame(&ctx, &mut app, vec![]);
+            let mut click = |label: &str| {
+                let text = quality_frame(&ctx, &mut app, vec![]);
+                let at = text.iter().find(|t| t.0 == label).unwrap_or_else(|| panic!("no {label} button")).1;
+                let press = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+                quality_frame(&ctx, &mut app, vec![Event::PointerMoved(at)]);
+                quality_frame(&ctx, &mut app, vec![press(true)]);
+                quality_frame(&ctx, &mut app, vec![press(false)]);
+                quality_frame(&ctx, &mut app, vec![]).iter().any(|t| t.0 == "Resolution")
+            };
+            assert!(click("Custom"), "fields missing after Custom from {size:?}");
+            assert!(!click("8K"), "a preset hides the fields");
+            assert_eq!((app.experiment.views[0].detail.preview_width, app.experiment.views[0].detail.preview_height), (7680, 4320));
+        }
+    }
+    #[test]
+    fn large_preview_matches_requested_size() {
+        let mut c = crate::detail::Config::default();
+        (c.iterations, c.gpu) = (20, false);
+        let request = crate::sphere::request(&c, [7680, 1200], crate::Source::Mandelbrot, [0.; 2], 1, &Default::default());
+        assert!(!crate::detail::fits_single(request.size));
+        let frame = crate::detail::render_large_preview(request.clone(), &Default::default(), &Default::default()).unwrap();
+        assert_eq!(frame.image.size, [7680, 1200]);
+        assert!(frame.request == request);
     }
     use super::*;
     use eframe::egui::{Event, Modifiers, MouseWheelUnit, PointerButton, RawInput, TouchPhase};
@@ -1323,47 +1373,55 @@ mod tests {
 /// Pixel-image preview quality (Quality section and the panel's quality menu).
 pub fn preview_quality(app: &mut App, ui: &mut egui::Ui, i: usize) {
     let v = &mut app.experiment.views[i];
-    const PRESETS: [(&str, usize, usize, &str); 7] = [
+    const PRESETS: [(&str, usize, usize, &str); 8] = [
         ("Fast", 280, 0, "280 px wide, height follows the panel: quickest feedback"),
         ("Balanced", 560, 0, "560 px wide, height follows the panel"),
         ("Fine", 1120, 0, "1120 px wide, height follows the panel: slow at high iteration caps"),
         ("Ultra", 1600, 0, "1600 px wide, height follows the panel"),
         ("1080p", 1920, 1080, "Exactly 1920 × 1080. The image fills the panel width; a panel of another shape shows bars above and below or crops the top and bottom"),
         ("4K", 3840, 2160, "Exactly 3840 × 2160 (16× the pixels of 960 × 540; slow at high iteration caps)"),
+        ("8K", 7680, 4320, "Exactly 7680 × 4320 (4× the pixels of 4K). Rendered in tiles: slow and memory-hungry, colour changes re-render, and 3D camera, sphere, histogram and relative colouring are not supported"),
         ("Native", 0, 0, "The panel's real pixel resolution (no upscaling): sharpest, slowest"),
     ];
     let d = &mut v.detail;
-    let is_preset = PRESETS.iter().any(|p| (p.1, p.2) == (d.preview_width, d.preview_height));
+    // Custom stays chosen even while the typed size happens to equal a preset.
+    let id = egui::Id::new(("preview-custom-size", i));
+    let mut custom = ui.data(|m| m.get_temp(id).unwrap_or(false))
+        || !PRESETS.iter().any(|p| (p.1, p.2) == (d.preview_width, d.preview_height));
     ui.horizontal_wrapped(|ui| {
         for (label, w, h, hint) in PRESETS {
-            if ui.selectable_label((d.preview_width, d.preview_height) == (w, h), label)
+            if ui.selectable_label(!custom && (d.preview_width, d.preview_height) == (w, h), label)
                 .on_hover_text(hint).clicked()
             {
                 (d.preview_width, d.preview_height) = (w, h);
+                custom = false;
             }
         }
-        if ui.selectable_label(!is_preset, "Custom")
-            .on_hover_text("Type any width and height (height 0 = follow the panel's shape)").clicked() && is_preset
+        if ui.selectable_label(custom, "Custom")
+            .on_hover_text("Type any width and height (height 0 = follow the panel's shape)").clicked()
         {
-            if d.preview_width == 0 { d.preview_width = 1920; }
-            if d.preview_height == 0 { d.preview_height = 1080; }
+            custom = true;
+            // Native has no size of its own to start from.
+            if d.preview_width == 0 { (d.preview_width, d.preview_height) = (1920, 1080); }
         }
         ui.checkbox(&mut d.realtime, "Live")
             .on_hover_text("Recompute automatically after each move. Off: press F5 to render.");
     });
-    if !is_preset {
+    ui.data_mut(|m| m.insert_temp(id, custom));
+    if custom {
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("Resolution").color(theme::MUTED));
-            ui.add(egui::DragValue::new(&mut d.preview_width).range(160..=4096).suffix(" px"))
-                .on_hover_text("Preview width in pixels (160–4096)");
+            ui.add(egui::DragValue::new(&mut d.preview_width).range(160..=detail::MAX_PREVIEW_SIDE).suffix(" px"))
+                .on_hover_text("Preview width in pixels (160–7680). Click to type, or drag");
             ui.label("×");
             let mut h = d.preview_height;
-            if ui.add(egui::DragValue::new(&mut h).range(0..=4096).suffix(" px")
+            if ui.add(egui::DragValue::new(&mut h).range(0..=detail::MAX_PREVIEW_SIDE).suffix(" px")
                 .custom_formatter(|n, _| if n == 0. { "auto".into() } else { format!("{n:.0}") }))
-                .on_hover_text("Preview height in pixels (90–4096), or 0 = follow the panel's shape").changed()
+                .on_hover_text("Preview height in pixels (90–7680), or 0 = follow the panel's shape. Click to type, or drag. The total is limited to 8K's pixel count").changed()
             {
                 d.preview_height = if h == 0 { 0 } else { h.max(90) };
             }
+            d.preview_height = d.preview_height.min(detail::MAX_PREVIEW_PIXELS / d.preview_width.max(1));
         });
     }
     ui.horizontal(|ui| {
