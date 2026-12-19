@@ -49,5 +49,14 @@ jobs:
           if [ -f "$RUNNER_TEMP/tests.txt" ]; then
             grep -E '\.\.\. FAILED$|^thread .* panicked at|^test result:' "$RUNNER_TEMP/tests.txt" | head -n 9 | sed 's/^/::error::/'
           fi
-      - name: Check that the Linux archive builds
+      - name: Build the Linux archive
         run: ./package.sh
+      - name: Check that the packaged program starts
+        run: cd dist/dynamics-lab-*-linux-x64 && ./dynamics-lab --help
+      - name: Keep the archive, for attaching to a release
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-x64
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
