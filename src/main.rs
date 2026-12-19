@@ -6,6 +6,7 @@ mod bookmarks;
 mod bulb;
 #[cfg(test)]
 mod native_reference;
+mod console;
 mod control;
 mod storage;
 mod dd;
@@ -901,6 +902,7 @@ fn main() -> eframe::Result {
         );
         return Ok(());
     }
+    console::detach_if_own_console();
     let mut startup = App::default();
     startup.prefs = prefs::Prefs::load();
     match bookmarks::Library::load(root().join("bookmarks.json")) {
@@ -923,7 +925,7 @@ fn main() -> eframe::Result {
             .with_min_inner_size([900., 560.]),
         ..Default::default()
     };
-    eframe::run_native(
+    let result = eframe::run_native(
         "Mathematical Dynamics Laboratory",
         options,
         Box::new(move |cc| {
@@ -932,7 +934,11 @@ fn main() -> eframe::Result {
             startup.applied_scale = startup.prefs.ui_scale;
             Ok(Box::new(startup))
         }),
-    )
+    );
+    if let Err(e) = &result {
+        console::show_error(&format!("Dynamics Lab could not open its window:\n\n{e}\n\nUpdating your graphics driver may fix this."));
+    }
+    result
 }
 
 #[cfg(test)]

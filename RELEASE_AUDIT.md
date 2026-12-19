@@ -70,6 +70,21 @@ claimed complete.
   defaults off. Treat it as a trusted-LAN feature; do not expose it directly to
   the Internet. This audit is not a network protocol security assessment.
 
+### Windows x64 download, 18 December 2026
+
+- `package.bat` links the C runtime statically, remaps local build paths and
+  copies every file listed in the first item above. A pattern scan of the exe found no
+  local user name, workstation path or key strings.
+- All 386 locked packages were looked up in the OSV database, which includes
+  RustSec. Four advisories matched. `rustix 1.1.5` (RUSTSEC-2026-0486) is not in the
+  Windows graph. For `serde_json 1.0.154`, RUSTSEC-2026-0649 and -0650 need the
+  `raw_value` feature, which the Windows build does not enable, and -0659 needs a
+  map with `bool` keys, which the project code does not use. Upgrade serde_json
+  to 1.0.157 or later with its license record at the next dependency refresh.
+- The packaged exe opened, rendered and closed on the build machine with only the
+  Windows folders on PATH and an empty data folder. It has not been tested on a
+  second, clean machine, and it is not code-signed.
+
 ## Local validation
 
 On 16 December 2026 the locked Windows release build passed again and the test

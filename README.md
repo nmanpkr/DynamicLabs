@@ -12,6 +12,19 @@ PNG and video exports, and optional local render helpers and MCP controls.
 Numerical results are exploratory; finite iteration limits and floating-point
 calculations are not proofs of set membership or mathematical equivalence.
 
+## Download for Windows
+
+No Rust or build tools needed. On Windows 10 or 11 (64-bit):
+
+1. Download `dynamics-lab-<version>-windows-x64.zip` from the
+   [latest release](https://github.com/nmanpkr/DynamicLabs/releases/latest).
+2. Extract the whole zip and double-click `dynamics-lab.exe`.
+
+The program is not code-signed, so Windows may show "Windows protected your PC".
+Choose **More info**, then **Run anyway**. To check the download first, compare
+`Get-FileHash <zip>` in PowerShell with the `.sha256` file on the release page.
+There are no Linux or macOS downloads yet.
+
 ## Gallery
 
 Every image below was rendered by Dynamics Lab at 1280x720, with no retouching.
@@ -49,6 +62,7 @@ cargo test --release --locked
 
 Windows convenience commands are `build.bat`, `run.bat`, and `test.bat`.
 They optionally load a Git-ignored `local-env.bat` for a custom local toolchain.
+`package.bat` builds the self-contained release zip in `dist`.
 On Linux install the native development packages required by winit/wgpu and
 CPAL, including ALSA (`libasound2-dev` on Debian/Ubuntu). Linux and macOS builds
 have not been validated by this release audit.

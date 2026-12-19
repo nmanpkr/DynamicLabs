@@ -68,7 +68,7 @@ fn now_ms() -> u64 {
 /// Query NVIDIA GPUs (load %, °C, MiB used/total, W). Runs nvidia-smi directly with fixed
 /// arguments; None on other GPUs or when it is not installed.
 fn nvidia() -> Option<(String, [Option<f32>; 5])> {
-    let out = std::process::Command::new("nvidia-smi")
+    let out = crate::console::quiet_command("nvidia-smi")
         .args(["--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,power.draw", "--format=csv,noheader,nounits"])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

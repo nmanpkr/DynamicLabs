@@ -81,7 +81,7 @@ pub fn load(path: &Path) -> Result<(u32, Vec<f32>), String> {
     if wav {
         return read_wav(&std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?);
     }
-    let out = std::process::Command::new("ffmpeg")
+    let out = crate::console::quiet_command("ffmpeg")
         .args(["-hide_banner", "-loglevel", "error", "-i"])
         .arg(path)
         .args(["-ac", "1", "-ar", "44100", "-f", "wav", "-acodec", "pcm_s16le", "pipe:1"])
@@ -871,7 +871,7 @@ pub fn synth_test_song(path: &Path, seconds: f64) -> Result<(), String> {
 /// Mux `audio` (from `start` seconds) into an MP4, replacing it in place.
 pub fn mux(video: &Path, audio: &Path, start: f64) -> Result<(), String> {
     let tmp = video.with_extension("audio.mp4");
-    let out = std::process::Command::new("ffmpeg")
+    let out = crate::console::quiet_command("ffmpeg")
         .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
         .arg(video)
         .args(["-ss", &format!("{start:.3}"), "-i"])

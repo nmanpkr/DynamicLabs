@@ -39,7 +39,7 @@ fn decode(p: &std::path::Path) -> Option<egui::ColorImage> {
     }
     if is_video(p) {
         // First frame as PNG on stdout. The path is one argument; no shell is involved.
-        let out = std::process::Command::new("ffmpeg")
+        let out = crate::console::quiet_command("ffmpeg")
             .args(["-v", "error", "-i"])
             .arg(p)
             .args(["-frames:v", "1", "-vf", &format!("scale={SIZE}:-2"), "-f", "image2pipe", "-vcodec", "png", "-"])

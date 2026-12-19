@@ -261,7 +261,7 @@ pub(crate) fn save_cached(app: &mut App, i: usize) -> Result<String, String> {
     }
     let mp4 = dir.join("dive.mp4");
     let [w, h] = frames[0].size;
-    let ok = std::process::Command::new("ffmpeg")
+    let ok = crate::console::quiet_command("ffmpeg")
         .args(["-y", "-loglevel", "error", "-framerate", &c.fps.to_string(), "-i"])
         .arg(dir.join("frame-%05d.png"))
         .args(["-vf", &format!("scale={}:{}", w / 2 * 2, h / 2 * 2), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16"])

@@ -1,0 +1,18 @@
+Dynamics Lab for Windows (64-bit)
+
+1. Extract the whole zip to a folder of your choice.
+2. Double-click dynamics-lab.exe. Nothing needs installing.
+
+Windows may show "Windows protected your PC", because the program is not
+code-signed. If you downloaded it from the project's GitHub page, choose
+"More info", then "Run anyway".
+
+Optional: install FFmpeg and add it to PATH to export MP4 video or load
+music other than WAV. Pictures work without it.
+
+Your settings and exports are kept in %LOCALAPPDATA%\DynamicsLab.
+To uninstall, delete the extracted folder; delete that folder too if you
+do not want to keep your settings and exports.
+
+Source, user guide and bug reports:
+https://github.com/nmanpkr/DynamicLabs
