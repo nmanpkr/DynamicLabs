@@ -216,8 +216,8 @@ fn step_with_radius(z: [f64; 3], c: [f64; 3], power: u32, r: f64) -> [f64; 3] {
     let theta = (z[2] / r).clamp(-1., 1.).acos() * power as f64;
     let phi = z[1].atan2(z[0]) * power as f64;
     let rp = r.powi(power as i32);
-    let (st, ct) = theta.sin_cos();
-    let (sp, cp) = phi.sin_cos();
+    let (st, ct) = sin_cos(theta);
+    let (sp, cp) = sin_cos(phi);
     [rp * st * cp + c[0], rp * st * sp + c[1], rp * ct + c[2]]
 }
 #[cfg(test)]

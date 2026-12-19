@@ -34,6 +34,16 @@ pub fn reveal(path: &std::path::Path) {
     #[cfg(all(unix, not(target_os = "macos")))]
     let _ = std::process::Command::new("xdg-open").arg(path.parent().unwrap_or(path)).spawn();
 }
+/// Open a folder in the system file manager.
+fn open_folder(dir: &std::path::Path) {
+    #[cfg(windows)]
+    let program = "explorer";
+    #[cfg(target_os = "macos")]
+    let program = "open";
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let program = "xdg-open";
+    let _ = std::process::Command::new(program).arg(dir).spawn();
+}
 /// "Open" and "Show in folder" buttons for a render destination.
 fn file_buttons(ui: &mut egui::Ui, path: &std::path::Path) {
     let video = path.with_extension("mp4");
@@ -366,12 +376,12 @@ fn destination(ui: &mut egui::Ui, path: &mut String, extension: &str) -> PathBuf
         }
         if ui
             .small_button("🗁 Open folder")
-            .on_hover_text("Show the destination folder in Explorer")
+            .on_hover_text("Show the destination folder in the file manager")
             .clicked()
         {
             if let Some(dir) = p.parent() {
                 let _ = fs::create_dir_all(dir);
-                let _ = std::process::Command::new("explorer").arg(dir).spawn();
+                open_folder(dir);
             }
         }
     });

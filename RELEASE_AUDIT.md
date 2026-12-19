@@ -85,6 +85,22 @@ claimed complete.
   Windows folders on PATH and an empty data folder. It has not been tested on a
   second, clean machine, and it is not code-signed.
 
+### Linux x64 download (experimental), 19 December 2026
+
+- Enabling the X11 and Wayland backends for Linux added 15 packages to Cargo.lock
+  (401 in total) and changed no existing version. The packages and features that
+  `cargo tree` reports for Windows are identical before and after. The counts of
+  386 and 380 packages above describe the lock file before this change.
+- License files were collected for all 15. The 226 packages in
+  linux-dependencies.json all have collected evidence, and no GPL or LGPL option
+  is selected. The archive links dynamically to the system's glibc and ALSA.
+- All 401 packages were looked up in the OSV database. The same four advisories
+  matched. `rustix 1.1.5` (RUSTSEC-2026-0486) is in the Linux graph, but the affected
+  extended-attribute functions are not called by this project or by any package
+  in that graph. Upgrade to 1.1.6 or later at the next dependency refresh.
+- `package.sh` remaps local build paths and refuses to package a program that
+  contains the builder's home or source folder.
+
 ## Local validation
 
 On 16 December 2026 the locked Windows release build passed again and the test

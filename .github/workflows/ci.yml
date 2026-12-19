@@ -1,4 +1,4 @@
-name: Windows build and tests
+name: Build and tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -29,3 +29,25 @@ jobs:
             Select-String -Path $log -Pattern '\.\.\. FAILED$|^thread .* panicked at|^test result:' |
               Select-Object -First 9 | ForEach-Object { "::error::$($_.Line)" }
           }
+
+  linux:
+    # The release build machine: the program needs a glibc at least this new.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install ALSA headers and FFmpeg (used by the video export tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev ffmpeg
+      - name: Build
+        run: cargo build --release --locked
+      - name: Test
+        shell: bash
+        run: cargo test --release --locked 2>&1 | tee "$RUNNER_TEMP/tests.txt"
+      - name: Report failed tests
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/tests.txt" ]; then
+            grep -E '\.\.\. FAILED$|^thread .* panicked at|^test result:' "$RUNNER_TEMP/tests.txt" | head -n 9 | sed 's/^/::error::/'
+          fi
+      - name: Check that the Linux archive builds
+        run: ./package.sh

@@ -1,0 +1,26 @@
+Dynamics Lab for Linux (64-bit x86) - EXPERIMENTAL
+
+This is the first Linux version. It has only been tested on Ubuntu 22.04
+with X11 and an NVIDIA graphics card. Please report what does not work.
+
+1. Extract the whole archive to a folder of your choice:
+     tar -xzf dynamics-lab-*-linux-x64.tar.gz
+2. Open a terminal in the extracted folder and run:
+     ./dynamics-lab
+
+Needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later),
+ALSA (libasound2) and a Vulkan graphics driver. Desktop systems usually have
+these. If the window does not open, the terminal shows why.
+
+Optional: install FFmpeg with your package manager to export MP4 video or
+load music other than WAV. Pictures work without it.
+
+Not on Linux yet: keeping the computer awake during long renders. To follow
+the sound the computer is playing, choose a "monitor" input as the source.
+
+Your settings and exports are kept in ~/.local/share/dynamics-lab.
+To uninstall, delete the extracted folder; delete that folder too if you
+do not want to keep your settings and exports.
+
+Source, user guide and bug reports:
+https://github.com/nmanpkr/DynamicLabs

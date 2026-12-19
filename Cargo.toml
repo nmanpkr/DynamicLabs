@@ -26,3 +26,7 @@ cranelift-jit = "=0.135.0"
 cranelift-module = "=0.135.0"
 cranelift-native = "=0.135.0"
 sysinfo = { version = "=0.36.1", default-features = false, features = ["system", "component"] }
+
+# Window system backends. Kept out of the shared entry so the Windows feature set is unchanged.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "=0.36.2", default-features = false, features = ["x11", "wayland"] }

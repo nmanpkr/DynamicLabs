@@ -282,6 +282,26 @@
     "status": "COLLECTED"
   },
   {
+    "name": "as-raw-xcb-connection",
+    "version": "1.0.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "175571dd1d178ced59193a6fc02dde1b972eb0bc56c892cde9beeceac5bf0f6b",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/as-raw-xcb-connection-1.0.1/LICENSE-APACHE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "path": "LICENSES/third-party/rust/as-raw-xcb-connection-1.0.1/LICENSE-MIT",
+        "sha256": "9520ccef8aacc5e40e5158676a6c98c7bd8f8ffe8474a64ac0d213024be0bcd5"
+      }
+    ],
+    "license": "MIT OR Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/psychon/as-raw-xcb-connection",
+    "status": "COLLECTED"
+  },
+  {
     "name": "ash",
     "version": "0.38.0+1.3.281",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -609,6 +629,22 @@
   },
   {
     "name": "calloop-wayland-source",
+    "version": "0.3.0",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "95a66a987056935f7efce4ab5668920b5d0dac4a7c99991a67395f13702ddd20",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/calloop-wayland-source-0.3.0/LICENSE.txt",
+        "sha256": "e7ed841a425ba764fd8599031dcf67c5b3d8de2d638779eb3e740a21d3d6eb1c"
+      }
+    ],
+    "license": "MIT",
+    "license_file": null,
+    "repository": "https://github.com/smithay/calloop-wayland-source",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "calloop-wayland-source",
     "version": "0.4.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "checksum": "138efcf0940a02ebf0cc8d1eff41a1682a46b431630f4c52450d6265876021fa",
@@ -717,6 +753,30 @@
     "license": "MIT",
     "license_file": null,
     "repository": "https://github.com/katharostech/cfg_aliases",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "cgl",
+    "version": "0.3.2",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "0ced0551234e87afee12411d535648dd89d2e7f34c78b753395567aff3d447ff",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/cgl-0.3.2/COPYING",
+        "sha256": "ec82b96487e9e778ee610c7ab245162464782cfa1f555c2299333f8dbe5c036a"
+      },
+      {
+        "path": "LICENSES/third-party/rust/cgl-0.3.2/LICENSE-APACHE",
+        "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+      },
+      {
+        "path": "LICENSES/third-party/rust/cgl-0.3.2/LICENSE-MIT",
+        "sha256": "62065228e42caebca7e7d7db1204cbb867033de5982ca4009928915e4095f3a3"
+      }
+    ],
+    "license": "MIT / Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/servo/cgl-rs",
     "status": "COLLECTED"
   },
   {
@@ -1567,6 +1627,28 @@
     "status": "COLLECTED_UPSTREAM_REVIEW_REQUIRED"
   },
   {
+    "name": "egui_glow",
+    "version": "0.36.2",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "606ed4167daf341e5753d703285c4c1d562324b2c07aa8f405cd7d066fe58f3b",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/egui_glow-0.36.2/upstream/LICENSE-MIT",
+        "source_url": "https://raw.githubusercontent.com/emilk/egui/49682f8baa058bf49e011035cfbd6e825f88a5ef/LICENSE-MIT",
+        "sha256": "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+      },
+      {
+        "path": "LICENSES/third-party/rust/egui_glow-0.36.2/upstream/LICENSE-APACHE",
+        "source_url": "https://raw.githubusercontent.com/emilk/egui/49682f8baa058bf49e011035cfbd6e825f88a5ef/LICENSE-APACHE",
+        "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90"
+      }
+    ],
+    "license": "MIT OR Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/emilk/egui/tree/main/crates/egui_glow",
+    "status": "COLLECTED_UPSTREAM_REVIEW_REQUIRED"
+  },
+  {
     "name": "either",
     "version": "1.19.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2038,6 +2120,26 @@
   },
   {
     "name": "getrandom",
+    "version": "0.3.4",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/getrandom-0.3.4/LICENSE-APACHE",
+        "sha256": "aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf"
+      },
+      {
+        "path": "LICENSES/third-party/rust/getrandom-0.3.4/LICENSE-MIT",
+        "sha256": "29e9fe5074bd27e0e5d5d110394fbbcd841baee2651a3c4b4560a632702cede4"
+      }
+    ],
+    "license": "MIT OR Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/rust-random/getrandom",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "getrandom",
     "version": "0.4.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "checksum": "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
@@ -2155,6 +2257,70 @@
     "license": "MIT OR Apache-2.0 OR Zlib",
     "license_file": null,
     "repository": "https://github.com/grovesNL/glow",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "glutin",
+    "version": "0.32.3",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "12124de845cacfebedff80e877bb37b5b75c34c5a4c89e47e1cdd67fb6041325",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/glutin-0.32.3/LICENSE",
+        "sha256": "a4445427440043e8ce6fadf7a43fb906cb0d7f6c573a560a9f142cf9f9bf8ff4"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/rust-windowing/glutin",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "glutin-winit",
+    "version": "0.5.0",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "85edca7075f8fc728f28cb8fbb111a96c3b89e930574369e3e9c27eb75d3788f",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/glutin-winit-0.5.0/LICENSE",
+        "sha256": "d35629aec828ca86834f76e4c813bd6a6f0dda9005da898b0f49021f8042c5bd"
+      }
+    ],
+    "license": "MIT",
+    "license_file": null,
+    "repository": "https://github.com/rust-windowing/glutin",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "glutin_egl_sys",
+    "version": "0.7.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "4c4680ba6195f424febdc3ba46e7a42a0e58743f2edb115297b86d7f8ecc02d2",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/glutin_egl_sys-0.7.1/LICENSE",
+        "sha256": "a4445427440043e8ce6fadf7a43fb906cb0d7f6c573a560a9f142cf9f9bf8ff4"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/rust-windowing/glutin",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "glutin_glx_sys",
+    "version": "0.6.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "8a7bb2938045a88b612499fbcba375a77198e01306f52272e692f8c1f3751185",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/glutin_glx_sys-0.6.1/LICENSE",
+        "sha256": "a4445427440043e8ce6fadf7a43fb906cb0d7f6c573a560a9f142cf9f9bf8ff4"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/rust-windowing/glutin",
     "status": "COLLECTED"
   },
   {
@@ -4328,6 +4494,22 @@
   },
   {
     "name": "r-efi",
+    "version": "5.3.0",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/r-efi-5.3.0/AUTHORS",
+        "sha256": "ff92bed461f50338dd703a9ba9aee496a425957873df1d91192776e4bdf5dda7"
+      }
+    ],
+    "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+    "license_file": null,
+    "repository": "https://github.com/r-efi/r-efi",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "r-efi",
     "version": "6.0.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "checksum": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
@@ -5111,6 +5293,22 @@
   },
   {
     "name": "smithay-client-toolkit",
+    "version": "0.19.2",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "3457dea1f0eb631b4034d61d4d8c32074caa6cd1ab2d59f2327bd8461e2c0016",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/smithay-client-toolkit-0.19.2/LICENSE.txt",
+        "sha256": "13c0147abe1c7607fde840e2dffcde75bf925aea504b2845b7be4869a5af2afc"
+      }
+    ],
+    "license": "MIT",
+    "license_file": null,
+    "repository": "https://github.com/smithay/client-toolkit",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "smithay-client-toolkit",
     "version": "0.20.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "checksum": "0512da38f5e2b31201a93524adb8d3136276fa4fe4aafab4e1f727a82b534cc0",
@@ -5731,6 +5929,30 @@
     "status": "COLLECTED"
   },
   {
+    "name": "wasip2",
+    "version": "1.0.4+wasi-0.2.12",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/wasip2-1.0.4+wasi-0.2.12/LICENSE-APACHE",
+        "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+      },
+      {
+        "path": "LICENSES/third-party/rust/wasip2-1.0.4+wasi-0.2.12/LICENSE-Apache-2.0_WITH_LLVM-exception",
+        "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+      },
+      {
+        "path": "LICENSES/third-party/rust/wasip2-1.0.4+wasi-0.2.12/LICENSE-MIT",
+        "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+      }
+    ],
+    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+    "license_file": null,
+    "repository": "https://github.com/bytecodealliance/wasi-rs",
+    "status": "COLLECTED"
+  },
+  {
     "name": "wasm-bindgen",
     "version": "0.2.129",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -5974,6 +6196,22 @@
     "files": [
       {
         "path": "LICENSES/third-party/rust/wayland-protocols-misc-0.3.12/LICENSE.txt",
+        "sha256": "1cb6f4dee8c649f175736380495f0af0c753c87f22d50931692968bb24bf2161"
+      }
+    ],
+    "license": "MIT",
+    "license_file": null,
+    "repository": "https://github.com/smithay/wayland-rs",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "wayland-protocols-plasma",
+    "version": "0.3.12",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "2b6d8cf1eb2c1c31ed1f5643c88a6e53538129d4af80030c8cabd1f9fa884d91",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/wayland-protocols-plasma-0.3.12/LICENSE.txt",
         "sha256": "1cb6f4dee8c649f175736380495f0af0c753c87f22d50931692968bb24bf2161"
       }
     ],
@@ -7222,6 +7460,46 @@
     "license": "MIT",
     "license_file": null,
     "repository": "https://github.com/winnow-rs/winnow",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "wit-bindgen",
+    "version": "0.57.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/wit-bindgen-0.57.1/LICENSE-APACHE",
+        "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+      },
+      {
+        "path": "LICENSES/third-party/rust/wit-bindgen-0.57.1/LICENSE-Apache-2.0_WITH_LLVM-exception",
+        "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+      },
+      {
+        "path": "LICENSES/third-party/rust/wit-bindgen-0.57.1/LICENSE-MIT",
+        "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+      }
+    ],
+    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+    "license_file": null,
+    "repository": "https://github.com/bytecodealliance/wit-bindgen",
+    "status": "COLLECTED"
+  },
+  {
+    "name": "x11-dl",
+    "version": "2.21.0",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "checksum": "38735924fedd5314a6e548792904ed8c6de6636285cb9fec04d5b1db85c1516f",
+    "files": [
+      {
+        "path": "LICENSES/third-party/rust/x11-dl-2.21.0/LICENSE-MIT",
+        "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+      }
+    ],
+    "license": "MIT",
+    "license_file": null,
+    "repository": "https://github.com/AltF02/x11-rs.git",
     "status": "COLLECTED"
   },
   {

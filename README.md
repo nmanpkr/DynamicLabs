@@ -23,7 +23,22 @@ No Rust or build tools needed. On Windows 10 or 11 (64-bit):
 The program is not code-signed, so Windows may show "Windows protected your PC".
 Choose **More info**, then **Run anyway**. To check the download first, compare
 `Get-FileHash <zip>` in PowerShell with the `.sha256` file on the release page.
-There are no Linux or macOS downloads yet.
+There are no macOS downloads yet.
+
+## Download for Linux (experimental)
+
+The Linux version is new and has only been tested on Ubuntu 22.04 with X11 and an
+NVIDIA graphics card. It needs 64-bit x86, glibc 2.35 or newer (Ubuntu 22.04,
+Debian 12, Fedora 36 or later), ALSA and a Vulkan graphics driver.
+
+1. Download `dynamics-lab-<version>-linux-x64.tar.gz` from the
+   [releases page](https://github.com/nmanpkr/DynamicLabs/releases), if the
+   release has one. Versions up to 0.1.2 are Windows only.
+2. Extract it with `tar -xzf <file>` and run `./dynamics-lab` in the extracted folder.
+
+To check the download first, put the `.sha256` file beside it and run
+`sha256sum -c <file>.sha256`. Keeping the computer awake during renders does not
+work on Linux yet.
 
 ## Help and community
 
@@ -69,9 +84,10 @@ Windows convenience commands are `build.bat`, `run.bat`, and `test.bat`.
 They optionally load a Git-ignored `local-env.bat` for a custom local toolchain.
 `package.bat` builds the self-contained release zip in `dist`, along with draft
 release notes from [the template](docs/release-notes-template.md).
-On Linux install the native development packages required by winit/wgpu and
-CPAL, including ALSA (`libasound2-dev` on Debian/Ubuntu). Linux and macOS builds
-have not been validated by this release audit.
+On Debian or Ubuntu, install `build-essential`, `pkg-config` and `libasound2-dev`
+first. `./package.sh` builds the Linux archive the same way; run it on Ubuntu 22.04,
+because the program needs a glibc at least as new as the build machine's.
+macOS builds have not been tested.
 
 FFmpeg is an optional external executable on PATH for video encoding and
 non-WAV audio decoding. It is not bundled; users supply their own licensed
@@ -79,7 +95,8 @@ installation and media. PNG rendering does not need it,
 but four video export tests in `cargo test` do.
 
 Runtime exports, preferences, and cache files use the current user's data
-folder (`%LOCALAPPDATA%\DynamicsLab` on Windows). Set `DYNAMICS_LAB_DATA_DIR`
+folder (`%LOCALAPPDATA%\DynamicsLab` on Windows, `~/.local/share/dynamics-lab`
+on Linux). Set `DYNAMICS_LAB_DATA_DIR`
 to an absolute path to override it. Existing local research exports and
 preferences are left in place; import a saved setup or copy the desired
 settings into the new data folder when migrating.

@@ -181,6 +181,29 @@ fn sample(s: C, z: C, n: usize, p: f64, error: f64, status: &'static str) -> Sam
         status,
     }
 }
+/// `(x.sin(), x.cos())` as two separate library calls. On Linux the compiler would otherwise merge
+/// them into glibc's `sincos`, whose last bit sometimes differs from `sin` and `cos`. Node programs
+/// call those two, and must reproduce the native sources exactly.
+pub fn sin_cos(x: f64) -> (f64, f64) {
+    (x.sin(), std::hint::black_box(x).cos())
+}
+/// num-complex's `exp`, through [`sin_cos`].
+fn cexp(z: C) -> C {
+    if !z.re.is_finite() || !z.im.is_finite() {
+        return z.exp();
+    }
+    let (r, (sn, cs)) = (z.re.exp(), sin_cos(z.im));
+    C::new(r * cs, r * sn)
+}
+/// num-complex's `powf`, through [`sin_cos`].
+fn cpowf(z: C, p: f64) -> C {
+    if p == 0. {
+        return C::new(1., 0.);
+    }
+    let (r, theta) = z.to_polar();
+    let (r, (sn, cs)) = (r.powf(p), sin_cos(theta * p));
+    C::new(r * cs, r * sn)
+}
 // Euler--Maclaurin continuation; pole explicitly excluded. Difference of truncations is diagnostic, not an error bound.
 pub fn zeta(s: C, n: usize) -> C {
     if (s - C::new(1., 0.)).norm() < 1e-10 {
@@ -189,9 +212,9 @@ pub fn zeta(s: C, n: usize) -> C {
     let nf = n as f64;
     let mut v = C::new(0., 0.);
     for k in 1..n {
-        v += (-s * (k as f64).ln()).exp();
+        v += cexp(-s * (k as f64).ln());
     }
-    v += ((C::new(1., 0.) - s) * nf.ln()).exp() / (s - C::new(1., 0.)) + 0.5 * (-s * nf.ln()).exp();
+    v += cexp((C::new(1., 0.) - s) * nf.ln()) / (s - C::new(1., 0.)) + 0.5 * cexp(-s * nf.ln());
     let coeff = [
         1. / 12.,
         -1. / 720.,
@@ -206,7 +229,7 @@ pub fn zeta(s: C, n: usize) -> C {
             rising *= s + (2 * j - 1) as f64;
             rising *= s + (2 * j) as f64;
         }
-        v += *b * rising * ((-s - (2 * j + 1) as f64) * nf.ln()).exp();
+        v += *b * rising * cexp((-s - (2 * j + 1) as f64) * nf.ln());
     }
     v
 }
@@ -277,7 +300,7 @@ pub fn generate(cfg: &Settings) -> Result<Dataset, String> {
                 let mut z = z0;
                 let mut k = 0;
                 while k < cfg.steps && z.norm_sqr() <= 4. {
-                    z = if p == 2. { z * z + cc } else { z.powf(p) + cc };
+                    z = if p == 2. { z * z + cc } else { cpowf(z, p) + cc };
                     k += 1;
                 }
                 if z.norm_sqr() <= 4. {

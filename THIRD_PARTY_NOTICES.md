@@ -2,10 +2,12 @@
 
 This Rust-only repository is licensed MIT OR Apache-2.0 for original project
 material. Dependencies and bundled fonts retain their upstream licenses.
-The table below records declared license expressions for all 386 registry
+The table below records declared license expressions for all 401 registry
 packages in Cargo.lock; it is not a claim that every package ships on Windows.
 The audited Windows graph contains 208 registry packages (including build
 and development dependencies). See LICENSES/third-party/windows-dependencies.json.
+The Linux x64 list, LICENSES/third-party/linux-dependencies.json, has 226. It comes
+from `cargo metadata`, which also lists a few OpenGL packages that are not built.
 
 ## License evidence and distribution
 
@@ -30,7 +32,7 @@ expressions in crate metadata are recorded verbatim; retain both bundled
 MIT/Apache texts rather than silently rewriting their upstream declaration.
 self_cell is used under Apache-2.0, not its GPL alternative. r-efi offers
 MIT or Apache-2.0 alternatives, but its full notice remains unresolved here
-and it is not part of the audited Windows graph.
+and it is not part of the Windows or Linux graph.
 
 ## Fonts and artwork
 
@@ -69,6 +71,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | arbitrary | 1.5.0 | MIT OR Apache-2.0 |
 | arboard | 3.7.0 | MIT OR Apache-2.0 |
 | arrayvec | 0.7.8 | MIT OR Apache-2.0 |
+| as-raw-xcb-connection | 1.0.1 | MIT OR Apache-2.0 |
 | ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 |
 | atomic-waker | 1.1.2 | Apache-2.0 OR MIT |
 | autocfg | 1.5.1 | Apache-2.0 OR MIT |
@@ -86,12 +89,14 @@ Do not assume the project's license covers it or user-supplied audio.
 | bytes | 1.12.1 | MIT |
 | calloop | 0.13.0 | MIT |
 | calloop | 0.14.5 | MIT |
+| calloop-wayland-source | 0.3.0 | MIT |
 | calloop-wayland-source | 0.4.1 | MIT |
 | cc | 1.8.0 | MIT OR Apache-2.0 |
 | cesu8 | 1.1.0 | Apache-2.0/MIT |
 | cexpr | 0.6.0 | Apache-2.0/MIT |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
 | cfg_aliases | 0.2.2 | MIT |
+| cgl | 0.3.2 | MIT / Apache-2.0 |
 | clang-sys | 1.9.1 | Apache-2.0 |
 | clipboard-win | 5.4.1 | BSL-1.0 |
 | codespan-reporting | 0.13.1 | Apache-2.0 |
@@ -138,6 +143,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | egui | 0.36.2 | MIT OR Apache-2.0 |
 | egui-wgpu | 0.36.2 | MIT OR Apache-2.0 |
 | egui-winit | 0.36.2 | MIT OR Apache-2.0 |
+| egui_glow | 0.36.2 | MIT OR Apache-2.0 |
 | either | 1.19.0 | MIT OR Apache-2.0 |
 | emath | 0.36.2 | MIT OR Apache-2.0 |
 | epaint | 0.36.2 | MIT OR Apache-2.0 |
@@ -161,12 +167,17 @@ Do not assume the project's license covers it or user-supplied audio.
 | futures-task | 0.3.34 | MIT OR Apache-2.0 |
 | futures-util | 0.3.34 | MIT OR Apache-2.0 |
 | gethostname | 1.1.0 | Apache-2.0 |
+| getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | getrandom | 0.4.3 | MIT OR Apache-2.0 |
 | gimli | 0.33.0 | MIT OR Apache-2.0 |
 | gl_generator | 0.14.0 | Apache-2.0 |
 | glifo | 0.2.0 | Apache-2.0 OR MIT |
 | glob | 0.3.4 | MIT OR Apache-2.0 |
 | glow | 0.17.0 | MIT OR Apache-2.0 OR Zlib |
+| glutin | 0.32.3 | Apache-2.0 |
+| glutin-winit | 0.5.0 | MIT |
+| glutin_egl_sys | 0.7.1 | Apache-2.0 |
+| glutin_glx_sys | 0.6.1 | Apache-2.0 |
 | glutin_wgl_sys | 0.6.1 | Apache-2.0 |
 | gpu-allocator | 0.28.0 | MIT OR Apache-2.0 |
 | guillotiere | 0.7.0 | MIT/Apache-2.0 |
@@ -279,6 +290,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | quick-error | 2.0.1 | MIT/Apache-2.0 |
 | quick-xml | 0.41.0 | MIT |
 | quote | 1.0.47 | MIT OR Apache-2.0 |
+| r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
 | range-alloc | 0.1.5 | MIT OR Apache-2.0 |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
@@ -319,6 +331,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | slab | 0.4.12 | MIT |
 | slotmap | 1.1.1 | Zlib |
 | smallvec | 1.16.3 | MIT OR Apache-2.0 |
+| smithay-client-toolkit | 0.19.2 | MIT |
 | smithay-client-toolkit | 0.20.0 | MIT |
 | smithay-clipboard | 0.7.3 | MIT |
 | smol_str | 0.2.2 | MIT OR Apache-2.0 |
@@ -351,6 +364,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | vello_cpu | 0.1.0 | Apache-2.0 OR MIT |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
 | walkdir | 2.5.0 | Unlicense/MIT |
+| wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | wasm-bindgen | 0.2.129 | MIT OR Apache-2.0 |
 | wasm-bindgen-futures | 0.4.79 | MIT OR Apache-2.0 |
 | wasm-bindgen-macro | 0.2.129 | MIT OR Apache-2.0 |
@@ -365,6 +379,7 @@ Do not assume the project's license covers it or user-supplied audio.
 | wayland-protocols | 0.32.13 | MIT |
 | wayland-protocols-experimental | 20250721.0.1 | MIT |
 | wayland-protocols-misc | 0.3.12 | MIT |
+| wayland-protocols-plasma | 0.3.12 | MIT |
 | wayland-protocols-wlr | 0.3.12 | MIT |
 | wayland-scanner | 0.31.11 | MIT |
 | wayland-sys | 0.31.11 | MIT |
@@ -429,6 +444,8 @@ Do not assume the project's license covers it or user-supplied audio.
 | windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 |
 | winit | 0.30.13 | Apache-2.0 |
 | winnow | 1.0.4 | MIT |
+| wit-bindgen | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| x11-dl | 2.21.0 | MIT |
 | x11rb | 0.13.2 | MIT OR Apache-2.0 |
 | x11rb-protocol | 0.13.2 | MIT OR Apache-2.0 |
 | xcursor | 0.3.11 | MIT |

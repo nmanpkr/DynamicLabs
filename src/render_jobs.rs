@@ -434,18 +434,30 @@ pub struct Worker {
     pub destination: PathBuf,
     pub label: String,
 }
-// Windows denies a second worker across processes; process death releases the OS handle.
+// One worker across processes: Windows denies a second open, other systems use an advisory file
+// lock. Process death releases either one.
 fn lease_file(path: &std::path::Path) -> Result<fs::File, String> {
+    let busy = |e: &dyn std::fmt::Display| format!("Render checkpoint/output is already in use or unavailable: {e}");
     let mut options = fs::OpenOptions::new();
     options.read(true).write(true).create(true);
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
         options.share_mode(0);
+        options.open(path).map_err(|e| busy(&e))
     }
-    options
-        .open(path)
-        .map_err(|e| format!("Render checkpoint/output is already in use or unavailable: {e}"))
+    #[cfg(not(windows))]
+    loop {
+        let file = options.open(path).map_err(|e| busy(&e))?;
+        file.try_lock().map_err(|e| busy(&e))?;
+        // A finishing worker may have deleted the file between our open and our lock. That lock
+        // would guard nothing, so make sure the path still names the file we hold.
+        use std::os::unix::fs::MetadataExt;
+        let held = file.metadata().map_err(|e| busy(&e))?;
+        if fs::metadata(path).is_ok_and(|m| (m.dev(), m.ino()) == (held.dev(), held.ino())) {
+            return Ok(file);
+        }
+    }
 }
 fn lease(path: &std::path::Path) -> Result<fs::File, String> {
     lease_file(&path.with_file_name("worker.lock"))
@@ -488,10 +500,15 @@ pub fn spawn(path: PathBuf) -> Result<Worker, String> {
         let _guard = guard;
         let result = run(&path, checkpoint, &cancel, &pause, &progress, &preview);
         drop(_guard);
-        drop(output_guard);
         // The lease only matters while this worker runs; don't leave empty lock files beside
-        // finished outputs. If another worker holds it now, Windows refuses the removal.
+        // finished outputs. Windows can only delete the file once it is closed, and refuses if
+        // another worker holds it by then. Elsewhere delete it while still locked, so that it
+        // cannot be another worker's.
+        #[cfg(windows)]
+        drop(output_guard);
         let _ = fs::remove_file(&output_lock);
+        #[cfg(not(windows))]
+        drop(output_guard);
         let _ = tx.send(result);
     });
     Ok(worker)
