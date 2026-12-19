@@ -29,6 +29,25 @@ jobs:
             Select-String -Path $log -Pattern '\.\.\. FAILED$|^thread .* panicked at|^test result:' |
               Select-Object -First 9 | ForEach-Object { "::error::$($_.Line)" }
           }
+      - name: Build the Windows zip
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          call package.bat
+          exit /b %errorlevel%
+      - name: Check that the packaged program starts
+        shell: pwsh
+        run: |
+          & (Get-Item dist/dynamics-lab-*-windows-x64/dynamics-lab.exe).FullName --help
+          exit $LASTEXITCODE
+      - name: Keep the zip, for attaching to a release
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*.sha256
 
   linux:
     # The release build machine: the program needs a glibc at least this new.
@@ -57,6 +76,56 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: linux-x64
+          if-no-files-found: error
           path: |
             dist/*.tar.gz
             dist/*.sha256
+
+  draft-release:
+    # Prepares a draft with both downloads once this commit passes on both systems. It never
+    # publishes. See docs/releasing.md.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only this job may change releases
+    concurrency: draft-release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create or refresh the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"\r\{0,1\}$/\1/p' Cargo.toml | head -n 1)"
+          tag="v$version"
+          notes="docs/release-notes/$version.md"
+          if [ ! -f "$notes" ]; then
+            echo "No $notes, so there is nothing to release."
+            exit 0
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "$tag is already published."
+            exit 0
+          fi
+          if grep -q -e '<!--' -e '{{VERSION}}' "$notes"; then
+            echo "::error::$notes still has unfinished template text."
+            exit 1
+          fi
+          cd dist
+          files=()
+          for file in "dynamics-lab-$version-windows-x64.zip" "dynamics-lab-$version-linux-x64.tar.gz"; do
+            sha256sum -c "$file.sha256"
+            files+=("$file" "$file.sha256")
+          done
+          cd ..
+          # An unpublished draft from an earlier commit is replaced.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes
+          fi
+          cd dist
+          gh release create "$tag" "${files[@]}" --draft --target "$GITHUB_SHA" --title "Dynamics Lab $version" --notes-file "../$notes"

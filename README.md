@@ -110,6 +110,7 @@ settings into the new data folder when migrating.
 - [AI assistance disclosure](AI_DISCLOSURE.md)
 - [Third-party licenses and notices](THIRD_PARTY_NOTICES.md)
 - [Contribution terms](CONTRIBUTING.md)
+- [Making a release](docs/releasing.md)
 
 The public repository contains this Rust application. Separate Python research,
 reference checkouts, personal audio, machine configuration, and local exports
